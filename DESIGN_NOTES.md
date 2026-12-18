@@ -29,6 +29,23 @@ anything still undecided stays in OPEN_QUESTIONS.md.
 - In each time stage, different people are around the clock.
 - **Inspect clock:** a feature that shows a bigger version of the clock on screen so the time is easy to read.
   The hour, minute and second hands have different widths, so it's clear that all three are on 6 in stage 4.
+- **Behind the stables (creepy interaction):** the player finds two already-replaced villagers in the
+  middle of killing a third, the stablehand. The player can intervene in a couple of ways. Attacking makes
+  them call the guards (this doesn't make the player a criminal; it's for immersion). If the player doesn't
+  crowd-control or otherwise stop them, they go for the stablehand first. If he dies, in either case, he's
+  replaced, and in a later time stage "he" is in the stables as if nothing happened.
 - Ties to the doc: "In the demon village, successive events replace more residents while the problem
   remains unresolved." Story stages can be StoryFlags (e.g. Village_Stage1..4) that set the clock and
   which residents appear.
+
+## Lilith's boss fight (Dec 18) - not built yet
+- The fight happens in her house. When it starts, the room turns hellish and grows bigger.
+- Her house is exactly the same in the real world and on the Astral Plane.
+- The player is stronger on the Astral Plane thanks to psionics: a flat +25% damage.
+  (The game already uses x1.25 for this in GameBalance.)
+- If the player starts the fight on the Astral Plane, she comments on it and pulls them back to the real
+  world, where it's even.
+- **Undecided, two options:**
+  1. A hidden anchor in the room that the player can find and destroy to return to the Astral Plane, as a
+     reward for finding it (inspired by a similar mechanic in another RPG; the version here should be its own).
+  2. Simply no Astral buff in this fight.

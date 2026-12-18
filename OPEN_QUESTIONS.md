@@ -28,12 +28,14 @@ Nothing here is settled. Each has a placeholder so the game runs; change the val
 13. **Upgrade costs:** placeholder 50 gold + 30 per level, 1 prism + 1 per level, max +10. Which upgraders take
     gold work vs prism work, and where they stand. (`GameBalance`, `GearUpgrader`)
 
+14. **Lilith's fight:** a hidden anchor to destroy so the player can return to the Astral Plane, or simply no Astral buff in that fight. See DESIGN_NOTES.md.
+
 ## Doc sections still to write
 Protagonist, zones, factions (only the Ulum are named; the other demo factions are placeholders), Ulum lore,
 major NPCs, full talent trees.
 
 ## Numbers the doc doesn't give (my defaults, tune freely)
-- Astral Plane: player deals x1.25 damage there; Astral natives get x1.5 health.
+- Astral Plane: the lead designer set the player's bonus at a flat +25% (Dec 18), applied as x1.25. Astral natives' x1.5 health is still my default.
 - Critical hits: 5% base chance, x1.5 damage. Armor: damage x 100 / (100 + armor).
 - XP to next level: 100 x level^1.5. Enemy scaling: +10% health and +8% damage per level.
 - Telekinesis: lift limits 2 / 6 / 15 / 40 weight by rank (the demo cart weighs 5, so it needs rank 2);
