@@ -5,7 +5,7 @@ stand-ins for Unity's API, but nothing has been opened in Unity yet. Expect a fi
 
 Built from the "Overworld Game" design doc plus the main designer's notes on gear and drops.
 Every number from the doc is a starting value; anything the doc leaves open is a labelled placeholder
-(see `OPEN_QUESTIONS.md`). Nothing open has been settled.
+(see `OPEN_QUESTIONS.md`). Nothing open has been settled. The lead designer's extra notes are in `DESIGN_NOTES.md`.
 
 ## Set it up on your PC (about 10 minutes)
 
