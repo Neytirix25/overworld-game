@@ -1,0 +1,64 @@
+using UnityEngine;
+
+namespace Overworld
+{
+    /// <summary>
+    /// Plays 4-direction sprite flipbooks from a SpriteAnimationSet: walking while moving,
+    /// and one-shot states (attack, dodge, hurt, cast) when combat code asks for them.
+    /// </summary>
+    [RequireComponent(typeof(SpriteRenderer))]
+    public class DirectionalSpriteAnimator : MonoBehaviour
+    {
+        public SpriteAnimationSet animationSet;
+        [Tooltip("Optional child renderer. Defaults to this object's SpriteRenderer.")]
+        public SpriteRenderer target;
+
+        CharacterBody body;
+        AnimState oneShot;
+        float oneShotUntil;
+        float oneShotStart;
+        DirectionalClip lastClip;
+        float clipStart;
+
+        void Awake()
+        {
+            if (target == null) target = GetComponent<SpriteRenderer>();
+            body = GetComponentInParent<CharacterBody>();
+        }
+
+        public void PlayOneShot(AnimState state, float duration)
+        {
+            oneShot = state;
+            oneShotStart = Time.time;
+            oneShotUntil = Time.time + duration;
+        }
+
+        void LateUpdate()
+        {
+            if (animationSet == null || body == null) return;
+            AnimState state;
+            float start;
+            if (Time.time < oneShotUntil) { state = oneShot; start = oneShotStart; }
+            else
+            {
+                state = body.Velocity.sqrMagnitude > 0.05f ? AnimState.Walk : AnimState.Idle;
+                start = -1;
+            }
+
+            var clip = animationSet.Find(state, body.Facing, out bool flip);
+            if (clip == null) return;
+            if (clip != lastClip) { lastClip = clip; clipStart = Time.time; }
+            if (start >= 0) clipStart = start;
+
+            int frame;
+            if (state == AnimState.Idle && clip.state != AnimState.Idle) frame = 0; // idle falls back to first walk frame
+            else
+            {
+                int raw = Mathf.FloorToInt((Time.time - clipStart) * clip.framesPerSecond);
+                frame = clip.loop ? raw % clip.frames.Length : Mathf.Min(raw, clip.frames.Length - 1);
+            }
+            target.sprite = clip.frames[frame];
+            target.flipX = flip;
+        }
+    }
+}

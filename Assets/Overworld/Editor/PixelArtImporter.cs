@@ -1,0 +1,43 @@
+using UnityEditor;
+using UnityEngine;
+
+namespace Overworld.EditorTools
+{
+    /// <summary>
+    /// Every texture under an Art folder imports as crisp pixel art: point filter, no compression,
+    /// no mipmaps, 16 pixels per unit. Anything under Art/Characters or Art/Props gets a bottom-center
+    /// pivot so Y sorting uses the feet.
+    /// </summary>
+    public class PixelArtImporter : AssetPostprocessor
+    {
+        void OnPreprocessTexture()
+        {
+            string p = assetPath.Replace('\\', '/');
+            if (!p.Contains("/Art/")) return;
+            var ti = (TextureImporter)assetImporter;
+            ti.textureType = TextureImporterType.Sprite;
+            ti.spritePixelsPerUnit = 16;
+            ti.filterMode = FilterMode.Point;
+            ti.textureCompression = TextureImporterCompression.Uncompressed;
+            ti.mipmapEnabled = false;
+            ti.alphaIsTransparency = true;
+            ti.wrapMode = TextureWrapMode.Clamp;
+
+            var s = new TextureImporterSettings();
+            ti.ReadTextureSettings(s);
+            s.spriteMode = (int)SpriteImportMode.Single;
+            s.spriteMeshType = SpriteMeshType.FullRect;
+            if (p.Contains("/Art/Characters/") || p.Contains("/Art/Props/"))
+            {
+                s.spriteAlignment = (int)SpriteAlignment.Custom;
+                s.spritePivot = new Vector2(0.5f, 0f);
+            }
+            else
+            {
+                s.spriteAlignment = (int)SpriteAlignment.Center;
+                s.spritePivot = new Vector2(0.5f, 0.5f);
+            }
+            ti.SetTextureSettings(s);
+        }
+    }
+}

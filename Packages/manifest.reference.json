@@ -1,0 +1,15 @@
+{
+  "_comment": "Reference only. Start from Unity 6's Universal 2D template and add Input System and Cinemachine 3 in Package Manager; Unity picks versions that match your editor. These are the packages the project needs.",
+  "dependencies": {
+    "com.unity.render-pipelines.universal": "17.0.4",
+    "com.unity.inputsystem": "1.11.2",
+    "com.unity.cinemachine": "3.1.2",
+    "com.unity.2d.sprite": "1.0.0",
+    "com.unity.2d.tilemap": "1.0.0",
+    "com.unity.2d.tilemap.extras": "4.1.0",
+    "com.unity.modules.physics2d": "1.0.0",
+    "com.unity.modules.particlesystem": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.audio": "1.0.0"
+  }
+}
