@@ -20,6 +20,8 @@ Nothing here is settled. Each has a placeholder so the game runs; change the val
 
 ## From the main designer's notes
 9. **Romance NPCs:** concepts not written down yet. None are in the game. Any that get built stay original characters.
+   - Named so far: the transmuter is **Niles Alverne**, whom other wizards call **Professor Pleurodeles**
+     because of his obsession with one particular axolotl (lead designer, Dec 18). The rest of his design is open.
 10. **Zone level ranges:** placeholder ranges on the three demo zones only.
 11. **Quest connections:** waiting on the designer's notes.
 12. **Second currency name:** using the designer's placeholder "Dissonant Prism" (`Scripts/Items/CurrencyInfo.cs`).
