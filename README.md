@@ -47,15 +47,31 @@ and use Unity's Device Simulator (Window > General > Device Simulator).
 
 ## Web build for testing on a phone
 
-The test page is GitHub Pages, served from this repo's `docs` folder:
-**https://neytirix25.github.io/overworld-game/** (it shows a placeholder until the first build is pushed).
+The test page is GitHub Pages, published by the **Web test build** workflow (`.github/workflows/web-test.yml`)
+on every push to main, or from **Actions > Web test build > Run workflow** (works from the GitHub app or
+mobile browser). In **Settings > Pages**, set **Source** to **GitHub Actions**.
+
+### Build from your phone (after a one-time setup on your PC)
+
+The workflow builds the game in the cloud with [GameCI](https://game.ci/docs/github/activation/) once:
+1. **The repo is a full Unity project:** follow "Working from the repo" below and push `Packages` and
+   `ProjectSettings`.
+2. **Unity secrets are set** (Settings > Secrets and variables > Actions > New repository secret):
+   - `UNITY_LICENSE`: the text of your license file. In Unity Hub, sign in, go to Preferences > Licenses >
+     Add > Get a free personal license. Then open `C:\ProgramData\Unity\Unity_lic.ulf` (Windows) in Notepad
+     and paste all of it. After copying it, sign out of Unity Hub so the license seat is free for the cloud.
+   - `UNITY_EMAIL` and `UNITY_PASSWORD`: your Unity account login.
+
+After that, every push (including fixes) rebuilds the page, and you can rerun it from your phone.
+The first cloud build takes the longest (often 20-40 minutes); later ones reuse a cache.
+
+### Build on your PC instead
 
 1. In Unity Hub: **Installs > your Unity 6 version > Add modules > Web Build Support**.
-2. In Unity (working from the repo folder, see below): **Overworld > Build Web Test (for phones)**.
-   It builds into `docs/` (Gzip with Decompression Fallback, which GitHub Pages can serve, and a
-   landscape page template).
-3. Commit and push the `docs` folder (GitHub Desktop: write a summary, Commit, then Push origin).
-   The page updates a minute or two later. Anyone with the link can open it.
+2. In Unity: **Overworld > Build Web Test (for phones)**. It builds into `docs/`.
+3. Commit and push `docs`. Without the Unity secrets, the workflow publishes `docs` as it is.
+
+Either way, anyone with the page's link can open it.
 
 ## Working from the repo
 
@@ -104,6 +120,7 @@ Assets/Overworld/
   Scripts/UI           play-test HUD (IMGUI, to be replaced by real UI), phone touch controls
   Editor/              the Overworld menu: setup, placeholder art, default data, demo scene, web build
 Assets/WebGLTemplates/Landscape   web page for phone builds: full screen, landscape, rotate prompt
+.github/workflows/web-test.yml     publishes the phone test page (cloud build or docs/)
   Data/                generated ScriptableObjects (tune these in the Inspector)
   Resources/           GameBalance and GameDatabase
 ```

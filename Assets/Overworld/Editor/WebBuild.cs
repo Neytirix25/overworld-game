@@ -32,6 +32,46 @@ namespace Overworld.EditorTools
             Debug.Log("[Overworld] Phone (landscape only) and web settings applied.");
         }
 
+        /// <summary>
+        /// Used by the GitHub Actions web build (game-ci/unity-builder, buildMethod). Runs the whole setup
+        /// without dialogs, then builds to build/WebGL. Exits with code 1 if anything fails.
+        /// </summary>
+        public static void BuildForCI()
+        {
+            try
+            {
+                OverworldSetup.SetUpProjectSettings();
+                ApplyPhoneAndWebSettings();
+                PlaceholderArt.Generate();
+                var data = DefaultData.Generate();
+                DemoBuilder.Build(data);
+
+                string projectRoot = Directory.GetParent(Application.dataPath).FullName;
+                string output = Path.Combine(projectRoot, "build", "WebGL");
+                var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = new[] { DemoBuilder.ScenePath },
+                    locationPathName = output,
+                    target = BuildTarget.WebGL,
+                    options = BuildOptions.None
+                });
+                if (report.summary.result != BuildResult.Succeeded)
+                {
+                    Debug.LogError("[Overworld] Web build failed: " + report.summary.result);
+                    EditorApplication.Exit(1);
+                    return;
+                }
+                File.WriteAllText(Path.Combine(output, ".nojekyll"), "");
+                Debug.Log("[Overworld] Web build succeeded: " + output);
+                EditorApplication.Exit(0);
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogException(e);
+                EditorApplication.Exit(1);
+            }
+        }
+
         [MenuItem("Overworld/Build Web Test (for phones)", priority = 2)]
         public static void BuildWeb()
         {

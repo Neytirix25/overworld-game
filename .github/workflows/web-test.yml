@@ -1,0 +1,93 @@
+# Publishes the phone test page to GitHub Pages.
+#
+# Runs on every push to main, and from the Actions tab (Run workflow), so it works from a phone.
+# - With the Unity secrets set (UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD) and the project's
+#   ProjectSettings committed, it builds the game in the cloud with GameCI and publishes it.
+# - Without them, it publishes the docs/ folder as it is (a build made on a PC with
+#   Overworld > Build Web Test, or the placeholder page).
+# Pages must be set to Source: GitHub Actions (Settings > Pages).
+
+name: Web test build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HAS_UNITY_SECRETS: ${{ secrets.UNITY_LICENSE != '' && secrets.UNITY_EMAIL != '' && secrets.UNITY_PASSWORD != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the Unity project is complete
+        id: project
+        run: |
+          if [ -f ProjectSettings/ProjectVersion.txt ] && [ -f Packages/manifest.json ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::ProjectSettings or Packages/manifest.json isn't committed yet, so the cloud build is skipped and docs/ is published instead. See README > Working from the repo."
+          fi
+          if [ "$HAS_UNITY_SECRETS" != "true" ]; then
+            echo "::notice::Unity secrets aren't set, so the cloud build is skipped and docs/ is published instead. See README > Build from your phone."
+          fi
+
+      - uses: actions/cache@v4
+        if: env.HAS_UNITY_SECRETS == 'true' && steps.project.outputs.ready == 'true'
+        with:
+          path: Library
+          key: Library-WebGL-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-WebGL-
+
+      - name: Build the game with Unity (GameCI)
+        if: env.HAS_UNITY_SECRETS == 'true' && steps.project.outputs.ready == 'true'
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: WebGL
+          buildMethod: Overworld.EditorTools.WebBuild.BuildForCI
+          versioning: None
+          allowDirtyBuild: true
+
+      - name: Pick what to publish
+        run: |
+          mkdir -p _site
+          if [ -f build/WebGL/index.html ]; then
+            echo "Publishing the cloud build."
+            sudo cp -r build/WebGL/. _site/
+          else
+            echo "Publishing docs/."
+            cp -r docs/. _site/
+          fi
+          sudo chmod -R a+rX _site
+          touch _site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
