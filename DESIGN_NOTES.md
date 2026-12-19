@@ -170,3 +170,12 @@ Open: floor counts per rift (20 is an example); the currency's name (dissonant c
 - The king of hell manifested in the real world is comparable to Dagon.
 - In hell he is comparable to the gods or the Ulum Emperor.
 - OPEN: who the king of hell is.
+
+## Why the world is so unstable (lead designer, Dec 19)
+- Even next to ordinary fantasy worlds, this one is very unstable, because so many different horrors live in it at once.
+- The evil factions explicitly hate each other even more than they hate everything else. Their natures don't mix:
+  - The Ulum can't reproduce in demons or undead.
+  - Demons can't possess the Ulum or the undead as hosts.
+  - Demons and the Ulum can't be reanimated or turned into vampires.
+- The Ulum would step in to stop any apocalypse-level event, because organics are literally livestock for their reproduction.
+- That also gives a specific reason why the gods don't act more directly against the Ulum as multiversal invaders.
