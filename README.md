@@ -75,7 +75,7 @@ Either way, anyone with the page's link can open it.
 
 ## Working from the repo
 
-The repo holds `Assets/`, `Packages/manifest.json` and a starter `ProjectSettings/` (Unity 6000.0.86f1, the version the cloud build uses). Opening the folder in Unity Hub with that version works; Unity fills in the rest of the settings. The steps below are the other way, from Unity's own template. To make your Unity project and the repo the
+The repo holds `Assets/`, `Packages/manifest.json` and a starter `ProjectSettings/` (Unity 6000.3.28f1, Unity 6.3 LTS, the version the cloud build uses). Opening the folder in Unity Hub with that version works; Unity fills in the rest of the settings. The steps below are the other way, from Unity's own template. To make your Unity project and the repo the
 same folder (so your changes can be pushed):
 1. Create the Universal 2D project as above (step 1).
 2. Clone this repo with GitHub Desktop (File > Clone repository).
