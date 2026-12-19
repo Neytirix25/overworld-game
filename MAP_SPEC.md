@@ -32,7 +32,7 @@ encounters: off
 - **name:** shown in the game. Leave it out and the folder name is used.
 - **x, y:** where the section’s bottom-left corner sits on the world grid, counted in tiles. x grows to the east and y grows to the north. Sections that touch edge to edge connect.
 - **zone:** which encounter rules apply, like `Monastery`, `CapitalRoad` or `AstralMonastery`. A new name makes a new zone with no encounters yet. Its rates and parties get set later.
-- **encounters:** `on` or `off`. Use `off` for safe places like the Monastery.
+- **encounters:** `on` or `off`. Use `off` for safe places like the Monastery. A moving map can add fps too (see Moving ground and overhead).
 
 Once any map folder exists, Build Everything builds the playable scene from your maps instead of the three demo sections. Take the folders out and the demo comes back.
 
@@ -62,6 +62,14 @@ Each section is drawn in two picture layers with characters walking between them
 - Draw here what should cover a character who walks behind it: treetops, roofs, arches, the top of a tall pillar, hanging banners.
 - Leave everything else transparent.
 - The part of a thing that touches the ground stays on `ground.png`. A tree’s trunk and roots go on ground, and its leafy top goes on overhead.
+
+### Moving ground and overhead
+
+- **Frames:** number them `ground_01.png`, `ground_02.png` and so on, in play order. Each one is a whole picture the same size as the map, and together they replace `ground.png`.
+- **Overhead:** number it the same way, `overhead_01.png` and so on, with the same number of frames as the ground so the two stay in step. A single `overhead.png` stays still.
+- **Speed:** add a line like `fps: 8` to `section.txt`. Leave it out and the game plays 8 frames a second. The last frame loops back to the first.
+- **Frame count:** keep it to 4 to 6 frames. Every frame is a whole map picture, and many of them can run out of memory on a phone.
+- **Fixed outlines:** paths, walls, roofs and shores stay in the same place in every frame, so the collision picture still fits. Only things like water, flames, leaves and glows move.
 
 ### Collision (`collision.png`)
 

@@ -51,12 +51,15 @@ namespace Overworld.EditorTools
             ti.textureType = TextureImporterType.Sprite;
             ti.spritePixelsPerUnit = 32;
             ti.filterMode = FilterMode.Point;
-            ti.textureCompression = TextureImporterCompression.Uncompressed;
+            string file = System.IO.Path.GetFileName(p).ToLowerInvariant();
+            // Painted ground and overhead pictures (and their animation frames) are big, so they're
+            // compressed at high quality to fit in phone memory. Collision and markers stay exact.
+            bool data = file == "collision.png" || file == "markers.png";
+            ti.textureCompression = data ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ;
             ti.mipmapEnabled = false;
             ti.alphaIsTransparency = true;
             ti.wrapMode = TextureWrapMode.Clamp;
             ti.maxTextureSize = 8192;
-            string file = System.IO.Path.GetFileName(p).ToLowerInvariant();
             ti.isReadable = file == "collision.png" || file == "markers.png";
             var s = new TextureImporterSettings();
             ti.ReadTextureSettings(s);

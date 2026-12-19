@@ -59,7 +59,7 @@ namespace Overworld.EditorTools
                 foreach (var d in dirs)
                 {
                     string p = d.Replace('\\', '/');
-                    if (!File.Exists(p + "/ground.png")) { Debug.LogWarning($"[Overworld] {p} has no ground.png, so it was skipped."); continue; }
+                    if (LayerFiles(p, "ground").Count == 0) { Debug.LogWarning($"[Overworld] {p} has no ground.png or ground_01.png, so it was skipped."); continue; }
                     list.Add(new MapFolder { path = p, folderName = Path.GetFileName(p), plane = plane, settings = ReadSettings(p + "/section.txt") });
                 }
             }
@@ -98,10 +98,11 @@ namespace Overworld.EditorTools
 
             foreach (var m in maps)
             {
-                var groundTex = AssetDatabase.LoadAssetAtPath<Texture2D>(m.path + "/ground.png");
+                var groundFiles = LayerFiles(m.path, "ground");
+                var groundTex = AssetDatabase.LoadAssetAtPath<Texture2D>(groundFiles[0]);
                 if (groundTex == null) continue;
                 if (groundTex.width % TilePx != 0 || groundTex.height % TilePx != 0)
-                    Debug.LogWarning($"[Overworld] {m.path}/ground.png is {groundTex.width}x{groundTex.height}; maps should be whole tiles (multiples of 32 px).");
+                    Debug.LogWarning($"[Overworld] {groundFiles[0]} is {groundTex.width}x{groundTex.height}; maps should be whole tiles (multiples of 32 px).");
                 m.w = Mathf.Max(1, groundTex.width / TilePx);
                 m.h = Mathf.Max(1, groundTex.height / TilePx);
                 m.x0 = IntSetting(m, "x");
@@ -112,8 +113,10 @@ namespace Overworld.EditorTools
 
                 var s = Section(name, zone, m.plane, m.x0, m.y0, m.w, m.h, player, !encounters);
                 m.section = s;
-                MapPicture(s.transform, m.path + "/ground.png", m.x0, m.y0, "Ground");
-                MapPicture(s.transform, m.path + "/overhead.png", m.x0, m.y0, "Overhead");
+                float fps = float.TryParse(Setting(m, "fps", "8"), System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out float f) ? f : 8f;
+                MapPicture(s.transform, "ground", groundFiles, m.x0, m.y0, "Ground", fps);
+                MapPicture(s.transform, "overhead", LayerFiles(m.path, "overhead"), m.x0, m.y0, "Overhead", fps);
 
                 // Collision: painted tiles are blocked.
                 m.blocked = ReadBlocked(m.path + "/collision.png", m.w, m.h);
@@ -207,16 +210,42 @@ namespace Overworld.EditorTools
             return want;
         }
 
-        static void MapPicture(Transform parent, string path, int x0, int y0, string layer)
+        /// <summary>
+        /// A layer's pictures: numbered frames (ground_01.png, ground_02.png, ...) in number order,
+        /// or else the single picture (ground.png). Empty when the layer has neither.
+        /// </summary>
+        static List<string> LayerFiles(string folder, string layer)
         {
-            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-            if (sprite == null) return;
-            var go = new GameObject(Path.GetFileNameWithoutExtension(path));
+            var frames = new List<(int n, string path)>();
+            foreach (var f in Directory.GetFiles(folder, layer + "_*.png"))
+            {
+                string stem = Path.GetFileNameWithoutExtension(f).Substring(layer.Length + 1);
+                if (int.TryParse(stem, out int n)) frames.Add((n, f.Replace('\\', '/')));
+            }
+            frames.Sort((a, b) => a.n.CompareTo(b.n));
+            var list = new List<string>();
+            foreach (var fr in frames) list.Add(fr.path);
+            if (list.Count == 0 && File.Exists($"{folder}/{layer}.png")) list.Add($"{folder}/{layer}.png");
+            return list;
+        }
+
+        static void MapPicture(Transform parent, string name, List<string> files, int x0, int y0, string layer, float fps)
+        {
+            var sprites = new List<Sprite>();
+            foreach (var f in files) { var sp = AssetDatabase.LoadAssetAtPath<Sprite>(f); if (sp != null) sprites.Add(sp); }
+            if (sprites.Count == 0) return;
+            var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.transform.position = new Vector3(x0, y0, 0);
             var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = sprite;
+            sr.sprite = sprites[0];
             sr.sortingLayerName = layer;
+            if (sprites.Count > 1)
+            {
+                var anim = go.AddComponent<MapAnimation>();
+                anim.frames = sprites.ToArray();
+                anim.framesPerSecond = fps;
+            }
         }
 
         /// <summary>One cell per tile, counted from the bottom-left. Works with a full-size picture or one pixel per tile.</summary>
