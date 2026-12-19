@@ -90,3 +90,11 @@ warm fire glow, glowing crystals, mossy ruins). The spec changes from the design
 - Real-world form (reference): gaunt green-grey sea creature, humanoid upper body with an eel-like tail, long spindly limbs, fins on the arms and back, head tendrils, glowing eyes, murky teal underwater light.
 - Astral true form (reference): a towering mass of many eyes and faces in saturated reds, oranges and greens, dwarfing a tiny figure at its base.
 - Open: the Google Doc gives the true form near-black, muted violet, dark blue and pale ivory, while the reference is red, orange and green. The doc's real-world form also has four arms and a deep-sea fish head.
+
+## Elemental planes (lead designer, Dec 19) - recorded, not built
+
+- The elemental planes are procedural, in the mystery-dungeon style (the genre only, with nothing taken from any existing game). They are not roguelite.
+- The roguelite system is kept for the endgame after the final boss, in the Astral Nexus.
+- Mission boards send the player into the planes for companion gifts, randomized items of higher quality than normal drops, and the crystal currency.
+- Open: the designer calls the currency "dissonant crystal"; the placeholder name so far is "Dissonant Prism", and the Google Doc leaves it open ("Crystal currency, name open").
+- A bigger writeup from the designer is coming.
