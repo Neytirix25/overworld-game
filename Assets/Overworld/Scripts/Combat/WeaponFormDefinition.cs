@@ -18,7 +18,7 @@ namespace Overworld
     {
         public string name = "Strike";
         public float damage = 10f;
-        [Tooltip("How far in front the hit box reaches, in world units (1 unit = 16 px).")]
+        [Tooltip("How far in front the hit box reaches, in world units (1 unit = 32 px).")]
         public float reach = 1.1f;
         public float width = 1f;
         public float windup = 0.08f;

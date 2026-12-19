@@ -16,7 +16,7 @@ namespace Overworld.EditorTools
             if (!p.Contains("/Art/")) return;
             var ti = (TextureImporter)assetImporter;
             ti.textureType = TextureImporterType.Sprite;
-            ti.spritePixelsPerUnit = 16;
+            ti.spritePixelsPerUnit = 32;   // art is 32 px per tile (changed from 16 on Dec 19)
             ti.filterMode = FilterMode.Point;
             ti.textureCompression = TextureImporterCompression.Uncompressed;
             ti.mipmapEnabled = false;

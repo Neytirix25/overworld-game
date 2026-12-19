@@ -49,3 +49,13 @@ anything still undecided stays in OPEN_QUESTIONS.md.
   1. A hidden anchor in the room that the player can find and destroy to return to the Astral Plane, as a
      reward for finding it (inspired by a similar mechanic in another RPG; the version here should be its own).
   2. Simply no Astral buff in this fight.
+
+## Art size (decided Dec 19)
+
+The designer chose to redraw the art at 32 pixels to match her style references (dusk palette, deep violets,
+warm fire glow, glowing crystals, mossy ruins). The spec changes from the design doc's 16 px:
+
+- Tiles 32x32 at 32 pixels per unit, so one tile is still one world unit and map layouts are unchanged.
+- Characters 32x48 (big bodies 36x52), still four directions, two walk frames and an attack pose.
+- Pixel Perfect Camera at 640x360 (was 320x180), 32 assets PPU; the camera shows the same area of the world.
+- Icons 32x32, clock faces and touch buttons 128x128.

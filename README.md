@@ -127,11 +127,11 @@ Assets/WebGLTemplates/Landscape   web page for phone builds: full screen, landsc
 
 ## Art
 
-The pixel art in `Assets/Overworld/Art` is a dusk-palette pass: characters 16x24 in four directions with two
-walk frames and an attack pose, 16x16 tiles for the kingdom and the Astral Plane, props (plus extra ruin
-dressing: brazier, crystal, pillars, fireflies), item and power icons, the village clock faces and touch
-buttons. Characters the design doc doesn't describe yet (the protagonist, Niles Alverne, Lilith, Andramalech,
-the vampire councilors, the Lazy Lich, villagers) are drafts for the designer to change.
+The pixel art in `Assets/Overworld/Art` is a dusk-palette pass at 32 px per tile: characters 32x48 in four
+directions with two walk frames and an attack pose, 32x32 tiles for the kingdom and the Astral Plane, props
+(plus extra ruin dressing: brazier, crystal, pillars, fireflies), 32x32 item and power icons, the village clock
+faces and touch buttons. Characters the design doc doesn't describe yet (the protagonist, Niles Alverne, Lilith,
+Andramalech, the vampire councilors, the Lazy Lich, villagers) are drafts for the designer to change.
 
 ## Tuning and replacing art
 
@@ -139,7 +139,7 @@ the vampire councilors, the Lazy Lich, villagers) are drafts for the designer to
   enemies, factions, zones and loot are separate assets under `Data/`. Re-running Build Everything keeps
   your edits (it only creates missing assets) but rebuilds the demo scene.
 - **Art:** overwrite any PNG under `Assets/Overworld/Art/` with your own at the same size. Anything under
-  `Art/` imports as crisp pixel art (point filter, no compression, 16 px per unit); `Art/Characters` and
+  `Art/` imports as crisp pixel art (point filter, no compression, 32 px per unit); `Art/Characters` and
   `Art/Props` get a feet pivot for Y sorting. Animation frames are listed in `Data/Animation/*Anim`.
 
 ## How the engine pieces fit the brief
@@ -148,7 +148,7 @@ the vampire councilors, the Lazy Lich, villagers) are drafts for the designer to
 - **Y sorting:** custom transparency sort axis (0, 1, 0) on the 2D renderer; characters use a Sorting Group
   and feet pivot, so they walk in front of and behind walls, trees and each other.
 - **Camera:** each map section has a Cinemachine camera confined to its bounds; the brain blends between them,
-  so it follows the player and stops at section edges. Pixel Perfect Camera at 320x180, 16 PPU.
+  so it follows the player and stops at section edges. Pixel Perfect Camera at 640x360, 32 PPU.
 - **Input:** new Input System actions built in code (`GameInput`), ready for a rebinding menu later.
 - **Data-driven:** powers, items, relics, factions, zones, encounter tables, loot and balance are ScriptableObjects.
 

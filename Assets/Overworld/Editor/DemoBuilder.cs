@@ -19,7 +19,7 @@ namespace Overworld.EditorTools
     {
         public const string ScenePath = EditorUtil.Root + "/Scenes/Demo.unity";
         const string PrefabDir = EditorUtil.Root + "/Prefabs";
-        const float OrthoSize = 5.625f; // 180 px tall / (2 * 16 px per unit)
+        const float OrthoSize = 5.625f; // 360 px tall / (2 * 32 px per unit)
 
         class Prefabs
         {
@@ -52,7 +52,7 @@ namespace Overworld.EditorTools
             hud.testFoci = new[] { d.greatswordFocus, d.rapierFocus, d.emberFocus };
             TouchUIBuilder.Build();
 
-            // Camera: pixel perfect at 320x180, Cinemachine brain blending between section cameras.
+            // Camera: pixel perfect at 640x360, Cinemachine brain blending between section cameras.
             var camGO = new GameObject("Main Camera") { tag = "MainCamera" };
             camGO.transform.position = new Vector3(0, 0, -10);
             var cam = camGO.AddComponent<Camera>();
@@ -63,9 +63,9 @@ namespace Overworld.EditorTools
             camGO.AddComponent<AudioListener>();
             cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
             var ppc = camGO.AddComponent<UnityEngine.Rendering.Universal.PixelPerfectCamera>();
-            ppc.assetsPPU = 16;
-            ppc.refResolutionX = 320;
-            ppc.refResolutionY = 180;
+            ppc.assetsPPU = 32;
+            ppc.refResolutionX = 640;
+            ppc.refResolutionY = 360;
             ppc.gridSnapping = UnityEngine.Rendering.Universal.PixelPerfectCamera.GridSnapping.UpscaleRenderTexture;
             var brain = camGO.AddComponent<CinemachineBrain>();
             brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, 0.6f);

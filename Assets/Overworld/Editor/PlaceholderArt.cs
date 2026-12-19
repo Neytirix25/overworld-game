@@ -10,6 +10,7 @@ namespace Overworld.EditorTools
     /// <summary>
     /// Draws simple placeholder pixel art so the demo is playable before real art exists:
     /// 16x24 characters in four directions (2 walk frames + 1 attack frame), 16x16 tiles for the
+    /// (written at 2x, so 32x48 and 32x32, to match the 32 px art)
     /// kingdom (bright palette) and the Astral Plane (its own violet/cyan palette), and props.
     /// Existing PNGs are never overwritten, so replacing a file with real art and re-running is safe.
     /// </summary>
@@ -125,6 +126,8 @@ namespace Overworld.EditorTools
 
         // ---------------------------------------------------------------- drawing
 
+        const int Scale = 2;
+
         static void Write(List<string> written, string path, int w, int h, Action<Color[]> draw)
         {
             if (File.Exists(path)) return;
@@ -133,8 +136,13 @@ namespace Overworld.EditorTools
             for (int i = 0; i < px.Length; i++) px[i] = Color.clear;
             width = w; height = h;
             draw(px);
-            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            tex.SetPixels(px);
+            // Placeholders are drawn on a 16 px grid and written at 2x, so they match the 32 px art.
+            var big = new Color[w * h * Scale * Scale];
+            for (int y = 0; y < h * Scale; y++)
+                for (int x = 0; x < w * Scale; x++)
+                    big[y * w * Scale + x] = px[(y / Scale) * w + x / Scale];
+            var tex = new Texture2D(w * Scale, h * Scale, TextureFormat.RGBA32, false);
+            tex.SetPixels(big);
             tex.Apply();
             File.WriteAllBytes(path, tex.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(tex);
