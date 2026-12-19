@@ -179,3 +179,4 @@ Open: floor counts per rift (20 is an example); the currency's name (dissonant c
   - Demons and the Ulum can't be reanimated or turned into vampires.
 - The Ulum would step in to stop any apocalypse-level event, because organics are literally livestock for their reproduction.
 - That also gives a specific reason why the gods don't act more directly against the Ulum as multiversal invaders.
+- Heaven and hell have a pact of indirectness only, so the gods can't simply wipe out the demons. The Ulum are under no such obligation.
