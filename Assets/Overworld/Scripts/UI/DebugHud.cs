@@ -105,6 +105,9 @@ namespace Overworld
             if (ed != null && TouchControls.Active) GUI.Label(new Rect(W - 330, 28, 320, 18), $"Encounter: {ed.LastResult}", small);
             if (tk != null && tk.Held != null) GUI.Label(new Rect(W - 330, 60, 320, 18), $"Holding {tk.Held.name} (click to throw)", small);
 
+            if (!TouchControls.Active && Time.realtimeSinceStartup < 30f)
+                GUI.Label(new Rect(10, 78, 360, 18), "Move: WASD or arrow keys. Click the game first if keys do nothing.", small);
+
             if (TouchControls.Portrait) return; // the rotate prompt covers the screen
 
             // Ability row (moves up under the vitals on phones, out of the way of the touch buttons)

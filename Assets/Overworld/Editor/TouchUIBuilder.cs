@@ -26,7 +26,8 @@ namespace Overworld.EditorTools
             {
                 var es = new GameObject("EventSystem");
                 es.AddComponent<EventSystem>();
-                es.AddComponent<InputSystemUIInputModule>();
+                var module = es.AddComponent<InputSystemUIInputModule>();
+                module.AssignDefaultActions(); // without actions the on-screen joystick and buttons get no touches
             }
 
             var canvasGO = new GameObject("Touch Controls");

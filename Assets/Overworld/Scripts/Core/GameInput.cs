@@ -9,7 +9,7 @@ namespace Overworld
     /// (InputAction.PerformInteractiveRebinding) once a settings menu exists.
     ///
     /// From the design doc ("proposed" controls):
-    ///   Move WASD, Dodge Shift, Light/Heavy melee LMB/RMB, combat abilities 1-4, Ultimate 5.
+    ///   Move WASD (arrow keys too), Dodge Shift, Light/Heavy melee LMB/RMB, combat abilities 1-4, Ultimate 5.
     /// Placeholders the doc doesn't name (see OPEN_QUESTIONS.md):
     ///   Utility quick slots Q/E, utility bar Tab, interact F, consumables Z/X/C, level-up menu L.
     /// </summary>
@@ -51,6 +51,11 @@ namespace Overworld
                 .With("Down", "<Keyboard>/s")
                 .With("Left", "<Keyboard>/a")
                 .With("Right", "<Keyboard>/d");
+            Move.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/upArrow")
+                .With("Down", "<Keyboard>/downArrow")
+                .With("Left", "<Keyboard>/leftArrow")
+                .With("Right", "<Keyboard>/rightArrow");
             Move.AddBinding("<Gamepad>/leftStick"); // also driven by the on-screen joystick on phones
 
             Dodge = Gameplay.AddAction("Dodge", InputActionType.Button, "<Keyboard>/leftShift");

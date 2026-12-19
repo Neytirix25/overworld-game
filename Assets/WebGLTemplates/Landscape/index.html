@@ -73,6 +73,7 @@
         }).catch(function () {});
       }
 
+      canvas.addEventListener("pointerdown", function () { window.focus(); canvas.focus(); });
       tap.addEventListener("click", function () { tap.style.display = "none"; goFullscreenLandscape(); });
 
       var script = document.createElement("script");
@@ -83,6 +84,7 @@
           document.querySelector("#fill").style.width = (100 * progress) + "%";
         }).then(function () {
           document.querySelector("#loading").style.display = "none";
+          window.focus(); canvas.focus();
           var canFullscreen = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
           if (isPhone && canFullscreen) tap.style.display = "flex";
         }).catch(function (message) { showError(String(message)); });
