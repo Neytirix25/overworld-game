@@ -14,7 +14,7 @@ Characters marked **(undefined)** haven't been designed yet in the design doc. T
 - **Camera:** 640x360 pixels, about 20 tiles across and 11 tiles down, scaled up with sharp pixels.
 - **View:** top-down three-quarter view. The camera looks down at an angle, so you see the tops of heads and the fronts of walls, people and objects.
 - **Light:** from the upper left. Lit sides face up-left and shadows fall down-right.
-- **Outlines:** a dark violet outline (#120a20) around characters and props. Selective outlines (a darker shade of the colour beside them) are welcome. Ground tiles have no outline.
+- **Outlines:** a faint gray outline, 1 px wide, around characters and props (decided Dec 19, replacing the dark violet #120a20). Sheets already drawn with dark violet outlines need recolouring to gray. Selective outlines (a darker shade of the colour beside them) are welcome. Ground tiles have no outline.
 - **Shading:** 4 to 6 shades per material, with shadows shifting toward blue-violet and highlights toward warm yellow.
 
 ### Palette (from your dusk references)
@@ -69,7 +69,7 @@ Recorded as given. Items marked **Open** differ from this spec or the design doc
 
 **Open:**
 
-- **Normal outline colour:** these notes say faint gray, but section 1 of this spec says dark violet (#120a20), which is what the current art uses.
+- **Normal outline colour:** decided Dec 19: faint gray. Section 1 now says so, and the current sheets with dark violet outlines need recolouring.
 - **Psionic colours:** these notes make psionics astral blue, but the palette in section 1 lists violet and cyan for psionics and the Astral Plane.
 - **Psycrystals:** these notes make them milky white and pale blue, but the current psycrystal barricade is violet, following the Dec 19 dusk references.
 - **Vampires and undead:** the design doc puts the vampire court under the Undead faction, but these notes give vampires crimson and undead green. Which colour do the Lazy Lich and other non-vampire undead use?
