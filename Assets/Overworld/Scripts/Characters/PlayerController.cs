@@ -8,6 +8,10 @@ namespace Overworld
     {
         public static PlayerController Instance { get; private set; }
 
+        /// <summary>For the on-screen movement check: the last move input and the speed asked of the body.</summary>
+        public Vector2 LastMoveInput { get; private set; }
+        public float LastMoveSpeed { get; private set; }
+
         CharacterBody body;
         Health health;
         Stamina stamina;
@@ -51,6 +55,7 @@ namespace Overworld
             Vector2 move = input.Move.ReadValue<Vector2>();
             if (move.sqrMagnitude > 1f) move.Normalize();
             float speed = b.moveSpeed * (stats != null ? stats.MoveSpeedMultiplier : 1f);
+            LastMoveInput = move; LastMoveSpeed = speed;
             if (melee != null && melee.IsAttacking) speed *= 0.35f;
             body.SetDesiredVelocity(move * speed);
             if (move.sqrMagnitude > 0.01f && (melee == null || !melee.IsAttacking)) body.FaceToward(move);

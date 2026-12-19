@@ -41,6 +41,8 @@ namespace Overworld.EditorTools
             try
             {
                 CIProjectSetup.EnsureTemplateSettings();
+                string sha = System.Environment.GetEnvironmentVariable("GITHUB_SHA");
+                if (!string.IsNullOrEmpty(sha)) PlayerSettings.bundleVersion = sha.Substring(0, Mathf.Min(7, sha.Length));
                 OverworldSetup.SetUpProjectSettings();
                 ApplyPhoneAndWebSettings();
                 PlaceholderArt.Generate();
