@@ -3,3 +3,4 @@ x: 0
 y: 0
 zone: DesertRoad
 encounters: on
+fps: 6

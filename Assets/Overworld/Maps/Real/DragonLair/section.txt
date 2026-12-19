@@ -3,3 +3,4 @@ x: 144
 y: 32
 zone: Volcano
 encounters: on
+fps: 6

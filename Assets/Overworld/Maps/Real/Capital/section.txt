@@ -3,3 +3,4 @@ x: 48
 y: 96
 zone: Capital
 encounters: off
+fps: 6

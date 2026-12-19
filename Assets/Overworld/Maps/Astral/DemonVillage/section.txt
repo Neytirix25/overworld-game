@@ -3,3 +3,4 @@ x: 48
 y: 32
 zone: AstralDemonVillage
 encounters: off
+fps: 6

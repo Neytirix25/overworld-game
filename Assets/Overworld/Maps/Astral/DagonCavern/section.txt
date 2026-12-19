@@ -3,3 +3,4 @@ x: 48
 y: -32
 zone: AstralDagon
 encounters: on
+fps: 6

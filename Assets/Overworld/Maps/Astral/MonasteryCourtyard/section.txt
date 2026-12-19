@@ -3,3 +3,4 @@ x: 0
 y: 32
 zone: AstralMonastery
 encounters: on
+fps: 6

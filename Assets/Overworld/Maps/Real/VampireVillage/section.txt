@@ -3,3 +3,4 @@ x: -48
 y: 64
 zone: VampireVillage
 encounters: off
+fps: 6
