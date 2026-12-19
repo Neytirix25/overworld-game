@@ -162,5 +162,11 @@ Open: floor counts per rift (20 is an example); the currency's name (dissonant c
   1. Before the reveal she seems totally human, like the other demons. No sheet for this human Lilith exists yet.
   2. After she reveals she is a demon, in her house: the small pale woman (Form 1, the top-left drawing in the designer's image).
   3. The monstrous form is her combat form.
-- OPEN: which sheet is the monstrous combat form (Form 2 tall lanky, or Form 3 feral).
+- Nicole (Dec 19): the combat form is both monstrous sheets, in phases (Form 2 tall lanky and Form 3 feral).
+- OPEN: the order of the two phases and what switches them. If the fight gets built before that's decided, the placeholder order is Form 2 first, then Form 3 (not confirmed).
 - Form 1 stays the default in `Sheets/Lilith/` for now. Once a human pre-reveal Lilith sheet exists, that becomes the default instead.
+
+## Power ranking (lead designer, Dec 19)
+- The king of hell manifested in the real world is comparable to Dagon.
+- In hell he is comparable to the gods or the Ulum Emperor.
+- OPEN: who the king of hell is.
