@@ -34,6 +34,8 @@ namespace Overworld.EditorTools
             public Projectile projectilePrefab;
         }
 
+        static Sprite Icon(string name) => PlaceholderArt.Sprite($"Icons/{name}.png");
+
         static StatModifier Mod(StatType s, ModifierKind k, float v, string tag = "") => new StatModifier(s, k, v, tag);
         static ScaledModifier Scaled(StatType s, float v, float perLevel) =>
             new ScaledModifier { modifier = Mod(s, ModifierKind.AdditivePercent, v), perItemLevel = perLevel };
@@ -127,12 +129,12 @@ namespace Overworld.EditorTools
         static void Items(Set s)
         {
             s.greatswordFocus = EditorUtil.Asset<FocusDefinition>($"{D}/Items/Foci/GreatswordFocus.asset", f =>
-            { f.id = "focus_greatsword"; f.displayName = "Greatsword Focus"; f.slot = EquipSlot.Focus; f.weaponForm = s.greatsword; });
+            { f.id = "focus_greatsword"; f.icon = Icon("focus_greatsword"); f.displayName = "Greatsword Focus"; f.slot = EquipSlot.Focus; f.weaponForm = s.greatsword; });
             s.rapierFocus = EditorUtil.Asset<FocusDefinition>($"{D}/Items/Foci/RapierFocus.asset", f =>
-            { f.id = "focus_rapier"; f.displayName = "Rapier Focus"; f.slot = EquipSlot.Focus; f.weaponForm = s.rapier; });
+            { f.id = "focus_rapier"; f.icon = Icon("focus_rapier"); f.displayName = "Rapier Focus"; f.slot = EquipSlot.Focus; f.weaponForm = s.rapier; });
             s.emberFocus = EditorUtil.Asset<FocusDefinition>($"{D}/Items/Foci/EmberFocus.asset", f =>
             {
-                f.id = "focus_ember"; f.displayName = "Ember Focus"; f.slot = EquipSlot.Focus; f.rarity = Rarity.Rare;
+                f.id = "focus_ember"; f.icon = Icon("focus_ember"); f.displayName = "Ember Focus"; f.slot = EquipSlot.Focus; f.rarity = Rarity.Rare;
                 f.description = "Neutral Focus: keeps your default moveset and turns its damage to fire.";
                 f.convertsDamageType = true; f.damageType = DamageType.Fire; f.upgradeCurrency = Currency.Prism;
                 f.modifiers.Add(Scaled(StatType.Damage, 10, 1));
@@ -140,7 +142,7 @@ namespace Overworld.EditorTools
 
             s.shard = EditorUtil.Asset<RelicDefinition>($"{D}/Items/Relics/ShardOfOverwhelmingForce.asset", r =>
             {
-                r.id = "relic_shard_overwhelming_force"; r.displayName = "Shard of Overwhelming Force"; r.rarity = Rarity.Artifact;
+                r.id = "relic_shard_overwhelming_force"; r.icon = Icon("relic_shard"); r.displayName = "Shard of Overwhelming Force"; r.rarity = Rarity.Artifact;
                 r.description = "Doubles damage from telekinetically thrown objects. Telekinetic Fist deals +500% damage, " +
                                 "but has a 4-second cooldown that Cooldown Reduction can't shorten.";
                 r.modifiers.Add(Mod(StatType.Damage, ModifierKind.Multiplier, 2f, "throw"));
@@ -149,31 +151,31 @@ namespace Overworld.EditorTools
             });
 
             EditorUtil.Asset<EquipmentDefinition>($"{D}/Items/Magic/RingOfVigor.asset", e =>
-            { e.id = "ring_vigor"; e.displayName = "Ring of Vigor"; e.slot = EquipSlot.Ring1; e.modifiers.Add(Scaled(StatType.MaxHealth, 5, 0.5f)); });
+            { e.id = "ring_vigor"; e.icon = Icon("ring"); e.displayName = "Ring of Vigor"; e.slot = EquipSlot.Ring1; e.modifiers.Add(Scaled(StatType.MaxHealth, 5, 0.5f)); });
             EditorUtil.Asset<EquipmentDefinition>($"{D}/Items/Magic/NecklaceOfRuin.asset", e =>
-            { e.id = "necklace_ruin"; e.displayName = "Necklace of Ruin"; e.slot = EquipSlot.Necklace; e.modifiers.Add(Scaled(StatType.Damage, 10, 0.5f)); });
+            { e.id = "necklace_ruin"; e.icon = Icon("necklace"); e.displayName = "Necklace of Ruin"; e.slot = EquipSlot.Necklace; e.modifiers.Add(Scaled(StatType.Damage, 10, 0.5f)); });
             EditorUtil.Asset<EquipmentDefinition>($"{D}/Items/Magic/CircletOfClarity.asset", e =>
-            { e.id = "circlet_clarity"; e.displayName = "Circlet of Clarity"; e.slot = EquipSlot.Circlet; e.modifiers.Add(Scaled(StatType.CooldownReduction, 3, 0.2f)); });
+            { e.id = "circlet_clarity"; e.icon = Icon("circlet"); e.displayName = "Circlet of Clarity"; e.slot = EquipSlot.Circlet; e.modifiers.Add(Scaled(StatType.CooldownReduction, 3, 0.2f)); });
             EditorUtil.Asset<EquipmentDefinition>($"{D}/Items/Magic/StriderBoots.asset", e =>
-            { e.id = "boots_strider"; e.displayName = "Strider Boots"; e.slot = EquipSlot.Boots; e.modifiers.Add(Scaled(StatType.MoveSpeed, 5, 0.2f)); });
+            { e.id = "boots_strider"; e.icon = Icon("boots"); e.displayName = "Strider Boots"; e.slot = EquipSlot.Boots; e.modifiers.Add(Scaled(StatType.MoveSpeed, 5, 0.2f)); });
             EditorUtil.Asset<EquipmentDefinition>($"{D}/Items/Magic/WardingCloak.asset", e =>
             {
-                e.id = "cloak_warding"; e.displayName = "Warding Cloak"; e.slot = EquipSlot.Back;
+                e.id = "cloak_warding"; e.icon = Icon("cloak"); e.displayName = "Warding Cloak"; e.slot = EquipSlot.Back;
                 e.modifiers.Add(new ScaledModifier { modifier = Mod(StatType.Armor, ModifierKind.Flat, 5), perItemLevel = 1 });
                 e.resistances.Add(new ResistanceModifier { type = DamageType.Psychic, percent = 10 });
             });
             EditorUtil.Asset<EquipmentDefinition>($"{D}/Items/Magic/StaminaBelt.asset", e =>
-            { e.id = "belt_stamina"; e.displayName = "Belt of Second Wind"; e.slot = EquipSlot.Belt; e.modifiers.Add(Scaled(StatType.MaxStamina, 10, 0.5f)); });
+            { e.id = "belt_stamina"; e.icon = Icon("belt"); e.displayName = "Belt of Second Wind"; e.slot = EquipSlot.Belt; e.modifiers.Add(Scaled(StatType.MaxStamina, 10, 0.5f)); });
 
             s.consumables.Add(EditorUtil.Asset<ConsumableDefinition>($"{D}/Items/Consumables/HealingDraught.asset", c =>
-            { c.id = "hp_potion"; c.displayName = "Healing Draught"; c.category = ConsumableCategory.Health; c.effect = ConsumableEffect.Heal; c.magnitude = 40; }));
+            { c.id = "hp_potion"; c.icon = Icon("potion_health"); c.displayName = "Healing Draught"; c.category = ConsumableCategory.Health; c.effect = ConsumableEffect.Heal; c.magnitude = 40; }));
             s.consumables.Add(EditorUtil.Asset<ConsumableDefinition>($"{D}/Items/Consumables/DraughtOfFury.asset", c =>
-            { c.id = "damage_potion"; c.displayName = "Draught of Fury"; c.category = ConsumableCategory.Combat; c.effect = ConsumableEffect.DamageBuff; c.magnitude = 25; c.duration = 20; }));
+            { c.id = "damage_potion"; c.icon = Icon("potion_fury"); c.displayName = "Draught of Fury"; c.category = ConsumableCategory.Combat; c.effect = ConsumableEffect.DamageBuff; c.magnitude = 25; c.duration = 20; }));
             s.consumables.Add(EditorUtil.Asset<ConsumableDefinition>($"{D}/Items/Consumables/ShadowTonic.asset", c =>
-            { c.id = "stealth_potion"; c.displayName = "Shadow Tonic"; c.category = ConsumableCategory.Utility; c.effect = ConsumableEffect.Stealth; c.duration = 15; }));
+            { c.id = "stealth_potion"; c.icon = Icon("potion_shadow"); c.displayName = "Shadow Tonic"; c.category = ConsumableCategory.Utility; c.effect = ConsumableEffect.Stealth; c.duration = 15; }));
 
             s.animalParts = EditorUtil.Asset<MaterialItemDefinition>($"{D}/Items/Materials/AnimalParts.asset", m =>
-            { m.id = "animal_parts"; m.displayName = "Animal Parts"; m.goldValue = 3; m.description = "Hide, bone and sinew. Vendors pay a little for it."; });
+            { m.id = "animal_parts"; m.icon = Icon("animal_parts"); m.displayName = "Animal Parts"; m.goldValue = 3; m.description = "Hide, bone and sinew. Vendors pay a little for it."; });
         }
 
         // ------------------------------------------------------------------ combat powers
@@ -197,7 +199,7 @@ namespace Overworld.EditorTools
 
             PowerDefinition P(string file, string id, string name, Discipline d, PowerEffect fx, DamageType type, string desc, bool ult, params PowerRank[] ranks) =>
                 EditorUtil.Asset<PowerDefinition>($"{D}/Powers/{file}.asset", p =>
-                { p.id = id; p.displayName = name; p.discipline = d; p.effect = fx; p.damageType = type; p.description = desc; p.isUltimate = ult; p.ranks = ranks; });
+                { p.id = id; p.icon = Icon("power_" + (file.ToLowerInvariant() switch { "mindspike" => "mind_spike", "masshavoc" => "mass_havoc", var x => x })); p.displayName = name; p.discipline = d; p.effect = fx; p.damageType = type; p.description = desc; p.isUltimate = ult; p.ranks = ranks; });
 
             s.push = P("Push", "tk_push", "Push", Discipline.Telekinesis, push, DamageType.Force, "Shove nearby enemies away.", false,
                 R(5, 8, 2.2f, 0, 0, 12), R(4.5f, 12, 2.6f, 0, 0, 15));
@@ -244,23 +246,23 @@ namespace Overworld.EditorTools
         {
             s.mindReading = EditorUtil.Asset<ExplorerPowerDefinition>($"{D}/Powers/Explorer/MindReading.asset", e =>
             {
-                e.id = "ex_mind_reading"; e.displayName = "Mind Reading"; e.kind = ExplorerKind.MindReading; e.maxRank = 4;
+                e.id = "ex_mind_reading"; e.icon = Icon("explorer_mind_reading"); e.displayName = "Mind Reading"; e.kind = ExplorerKind.MindReading; e.maxRank = 4;
                 e.description = "Hear private thoughts: flavor, passwords, hidden places. Higher ranks open more minds and raise telepathy damage.";
             });
             s.telekinesis = EditorUtil.Asset<ExplorerPowerDefinition>($"{D}/Powers/Explorer/Telekinesis.asset", e =>
             {
-                e.id = "ex_telekinesis"; e.displayName = "Telekinesis"; e.kind = ExplorerKind.Telekinesis; e.maxRank = 4;
+                e.id = "ex_telekinesis"; e.icon = Icon("explorer_telekinesis"); e.displayName = "Telekinesis"; e.kind = ExplorerKind.Telekinesis; e.maxRank = 4;
                 e.description = "Lift heavier things with each rank, throw objects and enemies. Each rank also raises telekinetic damage.";
             });
             s.project = EditorUtil.Asset<ExplorerPowerDefinition>($"{D}/Powers/Explorer/Project.asset", e =>
             {
-                e.id = "ex_project"; e.displayName = "Project"; e.kind = ExplorerKind.Project; e.maxRank = 4;
+                e.id = "ex_project"; e.icon = Icon("explorer_project"); e.displayName = "Project"; e.kind = ExplorerKind.Project; e.maxRank = 4;
                 e.description = "Break wood, then stone, metal and finally psycrystal.";
                 e.optionalHotkey = "<Keyboard>/r";
             });
             s.compel = EditorUtil.Asset<ExplorerPowerDefinition>($"{D}/Powers/Explorer/Compel.asset", e =>
             {
-                e.id = "ex_compel"; e.displayName = "Compel"; e.kind = ExplorerKind.Compel; e.maxRank = 3;
+                e.id = "ex_compel"; e.icon = Icon("explorer_compel"); e.displayName = "Compel"; e.kind = ExplorerKind.Compel; e.maxRank = 3;
                 e.description = "Force a dialogue outcome. Some people notice afterwards, and that can close a relationship for good.";
             });
         }
@@ -294,7 +296,16 @@ namespace Overworld.EditorTools
 
         // ------------------------------------------------------------------ enemies
         static EnemyDefinition E(string file, Action<EnemyDefinition> init) =>
-            EditorUtil.Asset<EnemyDefinition>($"{D}/Enemies/{file}.asset", init);
+            EditorUtil.Asset<EnemyDefinition>($"{D}/Enemies/{file}.asset", e =>
+            {
+                init(e);
+                // Each enemy has its own drawn sprites (Art/Characters/<file>); fall back to the tintable generic set.
+                if (PlaceholderArt.Sprite($"Characters/{file}/{file}_Down_walk0.png") != null)
+                {
+                    e.animationSet = AnimSet(file);
+                    e.tint = Color.white;
+                }
+            });
 
         static void Enemies(Set s)
         {
@@ -313,7 +324,7 @@ namespace Overworld.EditorTools
             s.stalker = E("AstralStalker", e =>
             { e.displayName = "Astral Stalker"; e.animationSet = s.enemyAnim; e.tint = new Color(0.6f, 0.45f, 1f); e.maxHealth = 45; e.damage = 10; e.damageType = DamageType.Astral; e.moveSpeed = 3f; e.astralNative = true; e.aggroRange = 7; e.loot = s.astralLoot; e.xp = 35; });
             s.traveler = E("Traveler", e =>
-            { e.displayName = "Traveling Merchant"; e.animationSet = s.npcAnim; e.tint = Color.white; e.maxHealth = 25; e.damage = 0; e.moveSpeed = 1.6f; e.xp = 0; e.loot = null; });
+            { e.displayName = "Traveling Merchant"; e.tint = Color.white; e.maxHealth = 25; e.damage = 0; e.moveSpeed = 1.6f; e.xp = 0; e.loot = null; });
             s.boar = E("WildBoar", e =>
             { e.displayName = "Wild Boar"; e.animationSet = s.enemyAnim; e.tint = new Color(0.6f, 0.45f, 0.3f); e.maxHealth = 28; e.damage = 7; e.damageType = DamageType.Piercing; e.moveSpeed = 3.4f; e.aggroRange = 3.5f; e.weight = 2; e.loot = s.animalLoot; e.xp = 12; });
         }

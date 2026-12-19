@@ -133,6 +133,7 @@ namespace Overworld.EditorTools
             Place(pf.checkpoint, 6.5f, 8f, "Checkpoint", s.transform);
 
             var sister = Place(pf.npc, 9.5f, 9f, "Sister Maren", s.transform);
+            SetNpcSprite(sister, "Maren");
             var n = sister.GetComponent<Npc>();
             n.displayName = "Sister Maren";
             n.lines = new List<string> { "Welcome home. The Monastery has seen better days, but it still stands.", "Try lifting the crates on the road east. Gently." };
@@ -146,6 +147,13 @@ namespace Overworld.EditorTools
             sister.GetComponent<CompelTarget>().compelAvailable = false;
 
             var smith = Place(pf.upgrader, 14.5f, 9.5f, "Monastery Smith", s.transform);
+            SetNpcSprite(smith, "Smith");
+            var anvil = new GameObject("Anvil");
+            anvil.transform.SetParent(s.transform, false);
+            anvil.transform.position = new Vector3(16f, 9.3f, 0);
+            RootSprite(anvil, "Props/anvil.png");
+            var anvilCol = anvil.AddComponent<BoxCollider2D>();
+            anvilCol.size = new Vector2(0.9f, 0.4f); anvilCol.offset = new Vector2(0, 0.2f);
             smith.GetComponent<GearUpgrader>().displayName = "Monastery Smith";
 
             var chest = Place(pf.chest, 2.5f, 11f, "Courtyard Chest", s.transform);
@@ -198,6 +206,7 @@ namespace Overworld.EditorTools
             Inhabitant(data.banditCutthroat, data.bandits, 45f, 4f, s.transform, 1);
 
             var warden = Place(pf.npc, 38.5f, 8.2f, "Road Warden", s.transform);
+            SetNpcSprite(warden, "Warden");
             var n = warden.GetComponent<Npc>();
             n.displayName = "Road Warden";
             n.lines = new List<string> { "Road's closed past the cart. Bandits up ahead, too.", "Got business in the capital? Then you'll know the word." };
@@ -346,6 +355,14 @@ namespace Overworld.EditorTools
             if (parent != null) go.transform.SetParent(parent, false);
             go.transform.position = new Vector3(x, y, 0);
             return go;
+        }
+
+        /// <summary>Uses a character's own drawn sprite (Art/Characters/{name}) if it exists.</summary>
+        static void SetNpcSprite(GameObject npc, string name)
+        {
+            var sprite = PlaceholderArt.Sprite($"Characters/{name}/{name}_Down_walk0.png");
+            var sr = npc.GetComponentInChildren<SpriteRenderer>();
+            if (sprite != null && sr != null) { sr.sprite = sprite; sr.color = Color.white; }
         }
 
         static void Inhabitant(EnemyDefinition def, FactionDefinition faction, float x, float y, Transform parent, int level)
@@ -606,8 +623,9 @@ namespace Overworld.EditorTools
                 c.size = new Vector2(0.7f, 0.5f); c.offset = new Vector2(0, 0.25f);
                 go.AddComponent<GearUpgrader>();
                 AddSortingGroup(go);
-                var sr = ChildSprite(go, PlaceholderArt.Sprite("Characters/Npc/Npc_Down_walk0.png"), null);
-                sr.color = new Color(1f, 0.7f, 0.5f);
+                var smithSprite = PlaceholderArt.Sprite("Characters/Smith/Smith_Down_walk0.png");
+                var sr = ChildSprite(go, smithSprite != null ? smithSprite : PlaceholderArt.Sprite("Characters/Npc/Npc_Down_walk0.png"), null);
+                if (smithSprite == null) sr.color = new Color(1f, 0.7f, 0.5f);
                 p.upgrader = Save(go, "GearUpgrader");
             }
 
@@ -649,11 +667,13 @@ namespace Overworld.EditorTools
             // Chest
             {
                 var go = new GameObject("Chest") { layer = OverworldSetup.PropsLayer };
-                var sr = RootSprite(go, "Props/crate.png");
-                sr.color = new Color(1f, 0.85f, 0.45f);
+                bool drawn = PlaceholderArt.Sprite("Props/chest.png") != null;
+                var sr = RootSprite(go, drawn ? "Props/chest.png" : "Props/crate.png");
+                if (!drawn) sr.color = new Color(1f, 0.85f, 0.45f);
                 var c = go.AddComponent<BoxCollider2D>();
                 c.size = new Vector2(0.9f, 0.7f); c.offset = new Vector2(0, 0.35f);
-                go.AddComponent<Chest>();
+                var chest = go.AddComponent<Chest>();
+                chest.openedSprite = PlaceholderArt.Sprite("Props/chest_open.png");
                 p.chest = Save(go, "Chest");
             }
 
