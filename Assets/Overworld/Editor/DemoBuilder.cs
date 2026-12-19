@@ -15,7 +15,7 @@ namespace Overworld.EditorTools
     ///   that needs Telekinesis II, barricades for Project, a mind-readable warden) and, through a rift,
     ///   the Astral Monastery (own palette, frequent encounters, astral damage bonus).
     /// </summary>
-    public static class DemoBuilder
+    public static partial class DemoBuilder
     {
         public const string ScenePath = EditorUtil.Root + "/Scenes/Demo.unity";
         const string PrefabDir = EditorUtil.Root + "/Prefabs";
@@ -93,20 +93,26 @@ namespace Overworld.EditorTools
             var player = (GameObject)PrefabUtility.InstantiatePrefab(pf.player);
             player.transform.position = new Vector3(5.5f, 4f, 0);
 
-            var courtyard = BuildCourtyard(player.transform);
-            var road = BuildRoad(player.transform);
-            var astral = BuildAstral(player.transform);
-            world.startingSection = courtyard;
+            // The designer's own maps (MAP_SPEC.md) replace the demo sections when any exist.
+            var maps = MapFolders();
+            if (maps.Count > 0) BuildFromMaps(maps, player.transform, world);
+            else
+            {
+                var courtyard = BuildCourtyard(player.transform);
+                var road = BuildRoad(player.transform);
+                var astral = BuildAstral(player.transform);
+                world.startingSection = courtyard;
 
-            // Rifts between the courtyard and its astral counterpart.
-            var riftA = Place(pf.rift, 20.5f, 9f, "Rift to the Astral Plane");
-            var riftB = Place(pf.rift, 20.5f, -21f, "Rift to the Kingdom");
-            var arriveAstral = new GameObject("Arrive (Astral)").transform; arriveAstral.position = new Vector3(18.5f, -22f);
-            var arriveReal = new GameObject("Arrive (Kingdom)").transform; arriveReal.position = new Vector3(18.5f, 8f);
-            riftA.GetComponent<AstralRift>().destination = arriveAstral;
-            riftB.GetComponent<AstralRift>().destination = arriveReal;
-            arriveAstral.SetParent(astral.transform, true);
-            arriveReal.SetParent(courtyard.transform, true);
+                // Rifts between the courtyard and its astral counterpart.
+                var riftA = Place(pf.rift, 20.5f, 9f, "Rift to the Astral Plane");
+                var riftB = Place(pf.rift, 20.5f, -21f, "Rift to the Kingdom");
+                var arriveAstral = new GameObject("Arrive (Astral)").transform; arriveAstral.position = new Vector3(18.5f, -22f);
+                var arriveReal = new GameObject("Arrive (Kingdom)").transform; arriveReal.position = new Vector3(18.5f, 8f);
+                riftA.GetComponent<AstralRift>().destination = arriveAstral;
+                riftB.GetComponent<AstralRift>().destination = arriveReal;
+                arriveAstral.SetParent(astral.transform, true);
+                arriveReal.SetParent(courtyard.transform, true);
+            }
 
             RecordPrefabOverrides();
             EditorUtil.EnsureFolder(EditorUtil.Root + "/Scenes");

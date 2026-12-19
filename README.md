@@ -129,6 +129,8 @@ Assets/WebGLTemplates/Landscape   web page for phone builds: full screen, landsc
 
 **Making your own art:** ART_SPEC.md lists every file the game uses, with sizes, sprite sheet layouts and folders.
 
+**Making your own maps:** MAP_SPEC.md says how to paint map sections (ground, overhead, collision and marker pictures plus `section.txt` in `Assets/Overworld/Maps/Real|Astral/<Section>/`). Once any exist, Build Everything builds the scene from them instead of the demo sections.
+
 The art in `Assets/Overworld/Art` is the designer's own pack (Dec 19), made to ART_SPEC.md: character sprite
 sheets in `Art/Sheets/<Name>/` (96x96 cells, 128x128 for large bodies, 256x256 for Dagon), 32x32 tiles for the
 kingdom and the Astral Plane, props, 32x32 icons, effect strips, the village clock faces and touch buttons.

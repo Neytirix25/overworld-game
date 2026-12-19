@@ -13,6 +13,7 @@ namespace Overworld.EditorTools
         void OnPreprocessTexture()
         {
             string p = assetPath.Replace('\\', '/');
+            if (p.Contains("/Overworld/Maps/")) { ImportMap(p); return; }
             if (!p.Contains("/Art/")) return;
             var ti = (TextureImporter)assetImporter;
             ti.textureType = TextureImporterType.Sprite;
@@ -39,6 +40,30 @@ namespace Overworld.EditorTools
                 s.spriteAlignment = (int)SpriteAlignment.Center;
                 s.spritePivot = new Vector2(0.5f, 0.5f);
             }
+            ti.SetTextureSettings(s);
+        }
+
+        // Painted map sections (MAP_SPEC.md): pivot at the bottom-left corner so a section's picture
+        // lines up with the tile grid, big textures allowed, collision and markers readable.
+        void ImportMap(string p)
+        {
+            var ti = (TextureImporter)assetImporter;
+            ti.textureType = TextureImporterType.Sprite;
+            ti.spritePixelsPerUnit = 32;
+            ti.filterMode = FilterMode.Point;
+            ti.textureCompression = TextureImporterCompression.Uncompressed;
+            ti.mipmapEnabled = false;
+            ti.alphaIsTransparency = true;
+            ti.wrapMode = TextureWrapMode.Clamp;
+            ti.maxTextureSize = 8192;
+            string file = System.IO.Path.GetFileName(p).ToLowerInvariant();
+            ti.isReadable = file == "collision.png" || file == "markers.png";
+            var s = new TextureImporterSettings();
+            ti.ReadTextureSettings(s);
+            s.spriteMode = (int)SpriteImportMode.Single;
+            s.spriteMeshType = SpriteMeshType.FullRect;
+            s.spriteAlignment = (int)SpriteAlignment.BottomLeft;
+            s.spritePivot = Vector2.zero;
             ti.SetTextureSettings(s);
         }
     }

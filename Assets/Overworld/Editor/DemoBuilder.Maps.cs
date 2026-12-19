@@ -1,0 +1,307 @@
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace Overworld.EditorTools
+{
+    /// <summary>
+    /// Builds map sections from the designer's painted maps (see MAP_SPEC.md).
+    /// Each folder under Maps/Real or Maps/Astral holds ground.png, optional overhead.png,
+    /// collision.png, optional markers.png and section.txt. A Real and an Astral folder with the
+    /// same name are a pair that lines up tile for tile; the Astral Plane sits AstralOffsetY tiles away.
+    /// </summary>
+    public static partial class DemoBuilder
+    {
+        public const string MapsRoot = EditorUtil.Root + "/Maps";
+        /// <summary>The Astral Plane's maps are placed this many tiles below the kingdom's.</summary>
+        public const int AstralOffsetY = -1000;
+        const int TilePx = 32;
+
+        enum Mark { None, PlayerStart, AreaStart, Checkpoint, Spawn, Chest, Rift, Person, Crate, Wood, Stone, Metal, Psycrystal }
+
+        static readonly (Color32 color, Mark mark)[] MarkColors =
+        {
+            (new Color32(0xFF, 0x80, 0x00, 0xFF), Mark.PlayerStart),
+            (new Color32(0x00, 0x00, 0xFF, 0xFF), Mark.AreaStart),
+            (new Color32(0x00, 0xFF, 0x00, 0xFF), Mark.Checkpoint),
+            (new Color32(0xFF, 0x00, 0x00, 0xFF), Mark.Spawn),
+            (new Color32(0xFF, 0xFF, 0x00, 0xFF), Mark.Chest),
+            (new Color32(0x00, 0xFF, 0xFF, 0xFF), Mark.Rift),
+            (new Color32(0xFF, 0x00, 0xFF, 0xFF), Mark.Person),
+            (new Color32(0x80, 0x00, 0xFF, 0xFF), Mark.Crate),
+            (new Color32(0xA0, 0x52, 0x2D, 0xFF), Mark.Wood),
+            (new Color32(0x80, 0x80, 0x80, 0xFF), Mark.Stone),
+            (new Color32(0x40, 0x40, 0x40, 0xFF), Mark.Metal),
+            (new Color32(0x00, 0xFF, 0x80, 0xFF), Mark.Psycrystal),
+        };
+
+        class MapFolder
+        {
+            public string path, folderName;
+            public WorldPlane plane;
+            public Dictionary<string, string> settings;
+            public int x0, y0, w, h;
+            public MapSection section;
+            public bool[,] blocked;
+        }
+
+        static List<MapFolder> MapFolders()
+        {
+            var list = new List<MapFolder>();
+            foreach (var (sub, plane) in new[] { ("Real", WorldPlane.Real), ("Astral", WorldPlane.Astral) })
+            {
+                string dir = $"{MapsRoot}/{sub}";
+                if (!Directory.Exists(dir)) continue;
+                var dirs = Directory.GetDirectories(dir);
+                System.Array.Sort(dirs, System.StringComparer.Ordinal);
+                foreach (var d in dirs)
+                {
+                    string p = d.Replace('\\', '/');
+                    if (!File.Exists(p + "/ground.png")) { Debug.LogWarning($"[Overworld] {p} has no ground.png, so it was skipped."); continue; }
+                    list.Add(new MapFolder { path = p, folderName = Path.GetFileName(p), plane = plane, settings = ReadSettings(p + "/section.txt") });
+                }
+            }
+            return list;
+        }
+
+        static Dictionary<string, string> ReadSettings(string path)
+        {
+            var d = new Dictionary<string, string>();
+            if (!File.Exists(path)) return d;
+            foreach (var raw in File.ReadAllLines(path))
+            {
+                string line = raw.Trim();
+                if (line.Length == 0 || line.StartsWith("#")) continue;
+                int i = line.IndexOf(':');
+                if (i <= 0) continue;
+                d[line.Substring(0, i).Trim().ToLowerInvariant()] = line.Substring(i + 1).Trim();
+            }
+            return d;
+        }
+
+        static string Setting(MapFolder m, string key, string fallback) =>
+            m.settings.TryGetValue(key, out var v) && v.Length > 0 ? v : fallback;
+
+        static int IntSetting(MapFolder m, string key) =>
+            int.TryParse(Setting(m, key, "0"), out int v) ? v : 0;
+
+        static void BuildFromMaps(List<MapFolder> maps, Transform player, WorldManager world)
+        {
+            var blocker = BlockerTile();
+            var blockedWorld = new HashSet<Vector2Int>();
+            var rifts = new List<(MapFolder map, GameObject rift, Vector2Int tile)>();
+            Vector3? playerStart = null;
+            MapSection startSection = null;
+            int people = 0;
+
+            foreach (var m in maps)
+            {
+                var groundTex = AssetDatabase.LoadAssetAtPath<Texture2D>(m.path + "/ground.png");
+                if (groundTex == null) continue;
+                if (groundTex.width % TilePx != 0 || groundTex.height % TilePx != 0)
+                    Debug.LogWarning($"[Overworld] {m.path}/ground.png is {groundTex.width}x{groundTex.height}; maps should be whole tiles (multiples of 32 px).");
+                m.w = Mathf.Max(1, groundTex.width / TilePx);
+                m.h = Mathf.Max(1, groundTex.height / TilePx);
+                m.x0 = IntSetting(m, "x");
+                m.y0 = IntSetting(m, "y") + (m.plane == WorldPlane.Astral ? AstralOffsetY : 0);
+                string name = Setting(m, "name", m.folderName);
+                bool encounters = Setting(m, "encounters", "on").ToLowerInvariant() != "off";
+                var zone = FindZone(Setting(m, "zone", ""), m.plane);
+
+                var s = Section(name, zone, m.plane, m.x0, m.y0, m.w, m.h, player, !encounters);
+                m.section = s;
+                MapPicture(s.transform, m.path + "/ground.png", m.x0, m.y0, "Ground");
+                MapPicture(s.transform, m.path + "/overhead.png", m.x0, m.y0, "Overhead");
+
+                // Collision: painted tiles are blocked.
+                m.blocked = ReadBlocked(m.path + "/collision.png", m.w, m.h);
+                for (int tx = 0; tx < m.w; tx++)
+                    for (int ty = 0; ty < m.h; ty++)
+                        if (m.blocked[tx, ty])
+                        {
+                            walls.SetTile(new Vector3Int(m.x0 + tx, m.y0 + ty, 0), blocker);
+                            blockedWorld.Add(new Vector2Int(m.x0 + tx, m.y0 + ty));
+                        }
+
+                // Markers.
+                foreach (var (mark, tx, ty) in ReadMarks(m.path + "/markers.png", m.w, m.h))
+                {
+                    float x = m.x0 + tx + 0.5f, y = m.y0 + ty + 0.15f;
+                    switch (mark)
+                    {
+                        case Mark.PlayerStart: playerStart = new Vector3(x, y, 0); startSection = s; break;
+                        case Mark.AreaStart: s.areaStart = Marker("Area start", x, y, s.transform); break;
+                        case Mark.Checkpoint: Place(pf.checkpoint, x, y, "Checkpoint", s.transform); break;
+                        case Mark.Spawn: s.spawnPoints.Add(Marker("Spawn point", x, y, s.transform)); break;
+                        case Mark.Chest: Place(pf.chest, x, y, "Chest", s.transform).GetComponent<Chest>().loot = data.chestLoot; break;
+                        case Mark.Crate: Place(pf.crate, x, y, "Crate", s.transform); break;
+                        case Mark.Wood: Place(pf.barricades[(int)MaterialTier.Wood], x, y, "Wooden Barricade", s.transform); break;
+                        case Mark.Stone: Place(pf.barricades[(int)MaterialTier.Stone], x, y, "Stone Barricade", s.transform); break;
+                        case Mark.Metal: Place(pf.barricades[(int)MaterialTier.Metal], x, y, "Metal Barricade", s.transform); break;
+                        case Mark.Psycrystal: Place(pf.barricades[(int)MaterialTier.Psycrystal], x, y, "Psycrystal Barricade", s.transform); break;
+                        case Mark.Person:
+                        {
+                            people++;
+                            var npc = Place(pf.npc, x, y, $"Person {people} ({name})", s.transform);
+                            npc.GetComponent<Npc>().displayName = "Townsperson";
+                            break;
+                        }
+                        case Mark.Rift:
+                            rifts.Add((m, Place(pf.rift, x, m.y0 + ty, m.plane == WorldPlane.Real ? "Rift to the Astral Plane" : "Rift to the Kingdom", s.transform),
+                                new Vector2Int(m.x0 + tx, m.y0 + ty)));
+                            break;
+                    }
+                }
+                if (s.areaStart == null) s.areaStart = Marker("Area start", m.x0 + m.w / 2f, m.y0 + m.h / 2f, s.transform);
+            }
+
+            // Rifts lead to the same tile on the other plane, one tile south (or the nearest open tile).
+            foreach (var (m, rift, tile) in rifts)
+            {
+                int dy = m.plane == WorldPlane.Real ? AstralOffsetY : -AstralOffsetY;
+                var want = new Vector2Int(tile.x, tile.y + dy - 1);
+                var other = MapAt(maps, want);
+                if (other == null)
+                {
+                    Debug.LogWarning($"[Overworld] The rift in {m.path} has no map on the other plane at the same spot, so it leads nowhere yet.");
+                    continue;
+                }
+                var spot = NearestOpen(want, other, blockedWorld);
+                var arrive = Marker($"Arrive from {rift.name}", spot.x + 0.5f, spot.y + 0.15f, other.section.transform);
+                rift.GetComponent<AstralRift>().destination = arrive;
+            }
+
+            if (maps.Count > 0 && maps[0].section != null)
+            {
+                if (startSection == null)
+                {
+                    startSection = maps.Find(mm => mm.plane == WorldPlane.Real && mm.section != null)?.section ?? maps[0].section;
+                    playerStart = startSection.areaStart.position;
+                }
+                world.startingSection = startSection;
+                player.position = playerStart.Value;
+            }
+            Debug.Log($"[Overworld] Built {maps.Count} map section(s) from {MapsRoot}.");
+        }
+
+        static MapFolder MapAt(List<MapFolder> maps, Vector2Int t)
+        {
+            foreach (var m in maps)
+                if (m.section != null && t.x >= m.x0 && t.x < m.x0 + m.w && t.y >= m.y0 && t.y < m.y0 + m.h) return m;
+            return null;
+        }
+
+        static Vector2Int NearestOpen(Vector2Int want, MapFolder m, HashSet<Vector2Int> blocked)
+        {
+            for (int r = 0; r <= 6; r++)
+                for (int dx = -r; dx <= r; dx++)
+                    for (int dy = -r; dy <= r; dy++)
+                    {
+                        if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) != r) continue;
+                        var t = new Vector2Int(want.x + dx, want.y + dy);
+                        bool inside = t.x >= m.x0 && t.x < m.x0 + m.w && t.y >= m.y0 && t.y < m.y0 + m.h;
+                        if (inside && !blocked.Contains(t)) return t;
+                    }
+            return want;
+        }
+
+        static void MapPicture(Transform parent, string path, int x0, int y0, string layer)
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (sprite == null) return;
+            var go = new GameObject(Path.GetFileNameWithoutExtension(path));
+            go.transform.SetParent(parent, false);
+            go.transform.position = new Vector3(x0, y0, 0);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.sortingLayerName = layer;
+        }
+
+        /// <summary>One cell per tile, counted from the bottom-left. Works with a full-size picture or one pixel per tile.</summary>
+        static bool[,] ReadBlocked(string path, int w, int h)
+        {
+            var result = new bool[w, h];
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (tex == null) { Debug.LogWarning($"[Overworld] {path} is missing, so the whole section is walkable."); return result; }
+            if (!tex.isReadable) { Debug.LogWarning($"[Overworld] {path} isn't readable; reimport it."); return result; }
+            var px = tex.GetPixels32();
+            for (int tx = 0; tx < w; tx++)
+                for (int ty = 0; ty < h; ty++)
+                {
+                    TileRect(tex, w, h, tx, ty, out int x0, out int y0, out int x1, out int y1);
+                    int painted = 0, total = 0;
+                    for (int x = x0; x < x1; x++)
+                        for (int y = y0; y < y1; y++) { total++; if (px[y * tex.width + x].a > 127) painted++; }
+                    result[tx, ty] = total > 0 && painted * 2 >= total;
+                }
+            return result;
+        }
+
+        static List<(Mark mark, int tx, int ty)> ReadMarks(string path, int w, int h)
+        {
+            var list = new List<(Mark, int, int)>();
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (tex == null) return list;
+            if (!tex.isReadable) { Debug.LogWarning($"[Overworld] {path} isn't readable; reimport it."); return list; }
+            var px = tex.GetPixels32();
+            // Top to bottom, then left to right within a row, so people are numbered in reading order.
+            for (int ty = h - 1; ty >= 0; ty--)
+                for (int tx = 0; tx < w; tx++)
+                {
+                    TileRect(tex, w, h, tx, ty, out int x0, out int y0, out int x1, out int y1);
+                    var found = Mark.None;
+                    for (int x = x0; x < x1 && found == Mark.None; x++)
+                        for (int y = y0; y < y1 && found == Mark.None; y++)
+                            found = MarkOf(px[y * tex.width + x]);
+                    if (found != Mark.None) list.Add((found, tx, ty));
+                }
+            return list;
+        }
+
+        static void TileRect(Texture2D tex, int w, int h, int tx, int ty, out int x0, out int y0, out int x1, out int y1)
+        {
+            x0 = tx * tex.width / w; x1 = Mathf.Max(x0 + 1, (tx + 1) * tex.width / w);
+            y0 = ty * tex.height / h; y1 = Mathf.Max(y0 + 1, (ty + 1) * tex.height / h);
+            x1 = Mathf.Min(x1, tex.width); y1 = Mathf.Min(y1, tex.height);
+        }
+
+        static Mark MarkOf(Color32 c)
+        {
+            if (c.a < 250) return Mark.None;
+            foreach (var (color, mark) in MarkColors)
+                if (Mathf.Abs(c.r - color.r) <= 8 && Mathf.Abs(c.g - color.g) <= 8 && Mathf.Abs(c.b - color.b) <= 8) return mark;
+            return Mark.None;
+        }
+
+        static TileBase BlockerTile()
+        {
+            return EditorUtil.Asset<Tile>(EditorUtil.Root + "/Data/Tiles/MapBlocker.asset", t =>
+            {
+                t.sprite = null;
+                t.colliderType = Tile.ColliderType.Grid;
+            });
+        }
+
+        static ZoneDefinition FindZone(string zoneName, WorldPlane plane)
+        {
+            if (string.IsNullOrEmpty(zoneName)) return null;
+            string key = zoneName.Replace(" ", "").ToLowerInvariant();
+            foreach (var guid in AssetDatabase.FindAssets("t:ZoneDefinition", new[] { EditorUtil.Root + "/Data/Zones" }))
+            {
+                var z = AssetDatabase.LoadAssetAtPath<ZoneDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                if (z == null) continue;
+                if (z.name.ToLowerInvariant() == key || z.displayName.Replace(" ", "").ToLowerInvariant() == key) return z;
+            }
+            // A new zone starts with no encounter parties; its rates and parties are set later.
+            string safe = zoneName.Replace(" ", "");
+            foreach (char c in Path.GetInvalidFileNameChars()) safe = safe.Replace(c.ToString(), "");
+            return EditorUtil.Asset<ZoneDefinition>($"{EditorUtil.Root}/Data/Zones/{safe}.asset", z =>
+            {
+                z.displayName = zoneName;
+                z.plane = plane;
+            });
+        }
+    }
+}
