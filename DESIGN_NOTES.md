@@ -80,7 +80,7 @@ warm fire glow, glowing crystals, mossy ruins). The spec changes from the design
 ## Reference palettes: Astral Blue kit, the capital gate, the volcano tribe (lead designer, Dec 19) - recorded, not built
 
 - Astral Blue pixel kit: three 5-colour ramps (outline, shadow, glow, light, core), the same as the psionic light palettes: 04+06 psionics/protagonist, 06+09 Astral Plane, 04+05 runes and enchantments, with small star and ring studies (reference only). Hex values in ART_SPEC.md.
-- The capital gate and Kingdom colours: three alternative styles for the capital gate and its guard, with guard and gate colours for each (01+02+06 green roofs and warm limestone; 01+04 timber beams and weathered copper; 03+08 pointed arches and hanging gardens). Open: which one.
+- The capital gate and Kingdom colours: three styles with guard and gate colours for each. Decided Dec 19 (lead designer): all three are used. 01+02+06 green roofs and warm limestone = the default colouring of the capital. 01+04 timber beams and weathered copper = wooden buildings outside the capital; its teal is a once-brighter green washed out by wear, tear and cheaper dye. 03+08 pointed arches and hanging gardens = the armour of the capital's elite knights.
 - The volcano tribe: five faction colour options (barkcloth and ochre; basalt and ember; reef and coral; scarlet and gold; obsidian and shell), six colours each. Open: which one.
 - The kit points psionics, runes and the Astral Plane toward blue; still open against the spec's violet and cyan and the violet Astral maps.
 

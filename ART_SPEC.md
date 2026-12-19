@@ -77,11 +77,11 @@ Recorded as given. Items marked **Open** differ from this spec or the design doc
 
 The kit also has small studies for each set: a ringed star, a constellation, a star shower and cobalt rings. They show how the ramp works: a dark blue outline, a soft glow and a near-white core. They're reference only, not game files.
 
-**The capital gate and Kingdom colours** (lead designer, Dec 19, from the Kingdom pixel studies palette and the capital gate reference). These are three alternative styles for the capital gate and its guard. None has been picked yet:
+**The capital gate and Kingdom colours** (lead designer, Dec 19, from the Kingdom pixel studies palette and the capital gate reference). Decided Dec 19: all three styles are used, each for a different purpose:
 
-- **01 + 02 + 06:** green roofs and warm limestone.
-- **01 + 04:** timber beams and weathered copper.
-- **03 + 08:** pointed arches and hanging gardens.
+- **01 + 02 + 06:** green roofs and warm limestone. The default colouring of the capital.
+- **01 + 04:** timber beams and weathered copper. The wooden buildings outside the capital. Its teal is a once-brighter green washed out by wear, tear and cheaper dye.
+- **03 + 08:** pointed arches and hanging gardens. The armour of the capital's elite knights.
 
 | Set | Guard | Gate |
 |---|---|---|
@@ -105,7 +105,7 @@ The kit also has small studies for each set: a ringed star, a constellation, a s
 - **Psionic colours:** these notes and the Astral Blue kit make psionics, runes and the Astral Plane blue, but the palette in section 1 lists violet and cyan for psionics and the Astral Plane, and the Astral maps are painted violet.
 - **Psycrystals:** these notes make them milky white and pale blue, but the current psycrystal barricade is violet, following the Dec 19 dusk references.
 - **Vampires and undead:** the design doc puts the vampire court under the Undead faction, but these notes give vampires crimson and undead green. Which colour do the Lazy Lich and other non-vampire undead use?
-- **Missing factions:** the Kingdom has three candidate sets and the volcano tribe five, with none picked yet. The Ulum, the Knights, the Monastery psions and the minor factions have no colour yet. Do they keep the normal outline?
+- **Missing factions:** the volcano tribe has five options, with none picked yet (the Kingdom's three sets are decided, see above). The Ulum, the Monastery psions and the minor factions have no colour yet. Do they keep the normal outline?
 - **What the colour colours:** is a faction's colour only its outline, or also its clothing and magic accents?
 - **How outlines are drawn:** for an outline to lag behind or run ahead of the body, the game has to draw it separately from the sprite. Until that's built, outlines stay painted into the sheets.
 
