@@ -75,7 +75,8 @@ jobs:
             echo "Publishing docs/."
             cp -r docs/. _site/
           fi
-          sudo chmod -R a+rX _site
+          sudo chown -R "$(id -u):$(id -g)" _site
+          chmod -R a+rX _site
           touch _site/.nojekyll
 
       - uses: actions/upload-pages-artifact@v3
