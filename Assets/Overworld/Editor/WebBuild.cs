@@ -40,6 +40,7 @@ namespace Overworld.EditorTools
         {
             try
             {
+                CIProjectSetup.EnsureTemplateSettings();
                 OverworldSetup.SetUpProjectSettings();
                 ApplyPhoneAndWebSettings();
                 PlaceholderArt.Generate();
