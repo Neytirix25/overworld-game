@@ -674,6 +674,7 @@ namespace Overworld.EditorTools
                 inv.stacks.Add(new ItemStack { item = d.consumables[2], count = 2 });
                 go.AddComponent<Wallet>();
                 go.AddComponent<ConsumableUser>();
+                go.AddComponent<PlayerController>(); // reads the controls; without it the player can't move and the HUD stays hidden
                 AddSortingGroup(go);
                 ChildSprite(go, ArtSheets.FirstFrame(d.playerAnim) ?? PlaceholderArt.Sprite("Characters/Player/Player_Down_walk0.png"), d.playerAnim);
                 p.player = Save(go, "Player");

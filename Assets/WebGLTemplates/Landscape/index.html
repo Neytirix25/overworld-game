@@ -17,11 +17,13 @@
       #bar { width: 60%; height: 10px; border: 1px solid #8f7cf0; margin-top: 14px; }
       #fill { width: 0%; height: 100%; background: #7ef9ff; }
       #tap { display: none; cursor: pointer; }
+      #build { position: fixed; left: 6px; bottom: 4px; z-index: 30; color: #e6e0ff; opacity: 0.45; font: 11px sans-serif; pointer-events: none; }
       #status.error { color: #ffb3b3; font-size: 16px; max-width: 90%; white-space: pre-wrap; }
     </style>
   </head>
   <body>
     <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="build">build {{{ PRODUCT_VERSION }}}</div>
     <div id="loading" class="overlay"><div id="status">Loading {{{ PRODUCT_NAME }}}</div><div id="bar"><div id="fill"></div></div></div>
     <div id="tap" class="overlay">Tap to play full screen</div>
     <div id="rotate" class="overlay">Turn your phone sideways to play</div>
