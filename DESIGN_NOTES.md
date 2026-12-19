@@ -150,3 +150,11 @@ Open: floor counts per rift (20 is an example); the currency's name (dissonant c
 - He is the hardest enemy and the final superboss, so not an immediate priority.
 - Concept art by the lead designer (confirmed Dec 19), in `ConceptArt/Dagon/` (dagon-prime-concept.png, dagon-astral-concept.png; concept art only, not game assets): prime form is a dark teal-blue fish-man with a crown of fins, yellow eyes, two large clawed webbed arms and two small arms, scaled shoulders, a pale striped belly, a serpent tail and glowing green markings, in murky underwater light. True form is a broken, many-eyed mass of bone spines, toothed mouths, scaled teal coils, clawed limbs and see-through violet parts against violet space.
 - The concept art uses violet, bone ivory and teal, like the Google Doc's astral palette. This violet, bone and teal palette is the designer's direction for Dagon (Dec 19), not the red, orange and green online reference.
+
+## Lilith's three forms (Dec 19 art pack) - not built yet
+- The designer drew three forms of Lilith, each with idle, walk, run, attack, cast and hurt sheets plus black-outline revealed versions:
+  - Form 1: small pale woman with long living hair and a winged shadow. This is the default, so `Sheets/Lilith/` is a copy of it and the game shows it now.
+  - Form 2: the tall, lanky, hunched form with long arms and fingers (the sheets the game showed before this pack).
+  - Form 3: a feral form with hair exploding into tendrils, clawed, scuttling run and a claw and hair-lash attack.
+- Files: `Art/Sheets/LilithForm1|2|3/` and `Art/Sheets/Revealed/LilithForm1|2|3/`.
+- The game can't swap forms yet: that needs the boss fight's phases (not built). OPEN: when each form appears (for example the start of the fight, the room turning hellish, low health).
