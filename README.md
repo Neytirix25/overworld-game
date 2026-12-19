@@ -127,11 +127,11 @@ Assets/WebGLTemplates/Landscape   web page for phone builds: full screen, landsc
 
 ## Art
 
-First-pass pixel art is in `Assets/Overworld/Art` (characters 16x24 in four directions with two walk frames
-and an attack frame, 16x16 tiles for the kingdom and the Astral Plane, props, item and power icons, the
-village clock faces, touch buttons). `Tools/make_art.py` redraws it all (`python3 Tools/make_art.py . previews`)
-and writes preview sheets. Characters the design doc doesn't describe yet (the protagonist, Niles Alverne,
-Lilith, Andramalech, the vampire councilors, the Lazy Lich, villagers) are drafts for the designer to change.
+The pixel art in `Assets/Overworld/Art` is a dusk-palette pass: characters 16x24 in four directions with two
+walk frames and an attack pose, 16x16 tiles for the kingdom and the Astral Plane, props (plus extra ruin
+dressing: brazier, crystal, pillars, fireflies), item and power icons, the village clock faces and touch
+buttons. Characters the design doc doesn't describe yet (the protagonist, Niles Alverne, Lilith, Andramalech,
+the vampire councilors, the Lazy Lich, villagers) are drafts for the designer to change.
 
 ## Tuning and replacing art
 
