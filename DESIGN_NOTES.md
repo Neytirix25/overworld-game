@@ -76,3 +76,10 @@ warm fire glow, glowing crystals, mossy ruins). The spec changes from the design
 - Reference sheet also gives psionic light palettes (protagonist, Astral Plane, runes), psycrystal look (milky white, pale blue cloudy interior, broad base, one tall spire) and proposed vampire court palettes.
 - Decided Dec 19: the normal outline is faint gray, 1 px (replaces the art spec's dark violet #120a20). Existing sheets with dark violet outlines need recolouring by the artist.
 - Open (not settled): psionics astral blue vs the spec's violet and cyan; white psycrystals vs the current violet ones; vampires crimson vs the Google Doc grouping them under Undead (green) - which colour the Lazy Lich uses; colours for Ulum, the Kingdom, Knights, volcano tribe, Monastery psions and minor factions; whether the colour is outline only or also clothing and magic; lagging or leading outlines need the game to draw outlines separately from the sprite (not built).
+
+## Reference palettes: Astral Blue kit, the capital gate, the volcano tribe (lead designer, Dec 19) - recorded, not built
+
+- Astral Blue pixel kit: three 5-colour ramps (outline, shadow, glow, light, core), the same as the psionic light palettes: 04+06 psionics/protagonist, 06+09 Astral Plane, 04+05 runes and enchantments, with small star and ring studies (reference only). Hex values in ART_SPEC.md.
+- The capital gate and Kingdom colours: three alternative styles for the capital gate and its guard, with guard and gate colours for each (01+02+06 green roofs and warm limestone; 01+04 timber beams and weathered copper; 03+08 pointed arches and hanging gardens). Open: which one.
+- The volcano tribe: five faction colour options (barkcloth and ochre; basalt and ember; reef and coral; scarlet and gold; obsidian and shell), six colours each. Open: which one.
+- The kit points psionics, runes and the Astral Plane toward blue; still open against the spec's violet and cyan and the violet Astral maps.

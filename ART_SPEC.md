@@ -67,13 +67,45 @@ Recorded as given. Items marked **Open** differ from this spec or the design doc
 | State rooms | #14111B, #392633, #65202A, #975D3A, #F4C985 | Keep curtains and runners a shade darker than a vampire's coat. Save bright gold for candlelight. |
 | Castle exterior | #0D101B, #22283D, #45526B, #788DA0, #DDE1D8 | Stack dark spires against a pale sky. Let moonlight catch the roof edges and upper windows. |
 
+**Astral Blue pixel kit** (lead designer, Dec 19). Three 5-colour ramps with the role of each colour. They're the same three blue palettes as the psionic light palettes above, under her kit's names:
+
+| Kit set | Matches | Outline | Shadow | Glow | Light | Core |
+|---|---|---|---|---|---|---|
+| 04 + 06, Pleiades and star shower | Psionics, the protagonist | #1A2A4F | #42629B | #8AADE7 | #C7DAFA | #F8FAFF |
+| 06 + 09, star shower and cobalt rings | Astral Plane | #152152 | #324A9C | #6A86EA | #B2C7FA | #F4F7FF |
+| 04 + 05, Pleiades and constellation | Runes and enchantments | #13274D | #3462A4 | #60B9F7 | #B1E7FF | #F6FEFF |
+
+The kit also has small studies for each set: a ringed star, a constellation, a star shower and cobalt rings. They show how the ramp works: a dark blue outline, a soft glow and a near-white core. They're reference only, not game files.
+
+**The capital gate and Kingdom colours** (lead designer, Dec 19, from the Kingdom pixel studies palette and the capital gate reference). These are three alternative styles for the capital gate and its guard. None has been picked yet:
+
+- **01 + 02 + 06:** green roofs and warm limestone.
+- **01 + 04:** timber beams and weathered copper.
+- **03 + 08:** pointed arches and hanging gardens.
+
+| Set | Guard | Gate |
+|---|---|---|
+| 01 + 02 + 06, green and gold | cloak #193928, shield #336240, leather #885234, trim #ECB550, tabard #FEEBCA | banner #255B34, roof #427C4C, hedge #97B629, shadow #D7BAA5, stone #FEF4DD |
+| 01 + 04, teal and brass | wool #143438, lining #3B6764, leather #58392B, wood #A7643E, brass #EEB45C | beam #492F27, oak #B66C39, banner #1E4C56, roof #548B84, paving #D6AD93 |
+| 03 + 08, steel and lime | cloth #292828, shade #616071, steel #C4C9CE, light #F6F0EE, sigil #BBD129 | banner #262B36, shade #696976, stone #B6AAA8, light #F6E6D7, foliage #D2DE0E |
+
+**The volcano tribe** (lead designer, Dec 19). Five options for the eastern volcano's faction colours. None has been picked yet:
+
+| Option | For | Dark | Base | Main | Secondary | Accent | Light |
+|---|---|---|---|---|---|---|---|
+| 01 Barkcloth and ochre | cloth and carved wood | #32211C | #75402A | #BC502A | #CB9360 | #E4B33E | #F3DDB4 |
+| 02 Basalt and ember | dark stone and firelight | #211F27 | #494147 | #E95825 | #992F20 | #FFAE39 | #FFE4B8 |
+| 03 Reef and coral | bright coastal fabrics | #163C42 | #85513A | #F36D42 | #F0BD80 | #4CC5BC | #FFF0D5 |
+| 04 Scarlet and gold | ceremonial dress | #321D1B | #7A2418 | #D9361C | #F7C62F | #FF8027 | #FFF2C5 |
+| 05 Obsidian and shell | pale cloth with orange trim | #191F2A | #474E60 | #ECD9B7 | #93705B | #F1742F | #FFF8EB |
+
 **Open:**
 
 - **Normal outline colour:** decided Dec 19: faint gray. Section 1 now says so, and the current sheets with dark violet outlines need recolouring.
-- **Psionic colours:** these notes make psionics astral blue, but the palette in section 1 lists violet and cyan for psionics and the Astral Plane.
+- **Psionic colours:** these notes and the Astral Blue kit make psionics, runes and the Astral Plane blue, but the palette in section 1 lists violet and cyan for psionics and the Astral Plane, and the Astral maps are painted violet.
 - **Psycrystals:** these notes make them milky white and pale blue, but the current psycrystal barricade is violet, following the Dec 19 dusk references.
 - **Vampires and undead:** the design doc puts the vampire court under the Undead faction, but these notes give vampires crimson and undead green. Which colour do the Lazy Lich and other non-vampire undead use?
-- **Missing factions:** the Ulum, the Kingdom, the Knights, the volcano tribe, the Monastery psions and the minor factions have no colour yet. Do they keep the normal outline?
+- **Missing factions:** the Kingdom has three candidate sets and the volcano tribe five, with none picked yet. The Ulum, the Knights, the Monastery psions and the minor factions have no colour yet. Do they keep the normal outline?
 - **What the colour colours:** is a faction's colour only its outline, or also its clothing and magic accents?
 - **How outlines are drawn:** for an outline to lag behind or run ahead of the body, the game has to draw it separately from the sprite. Until that's built, outlines stay painted into the sheets.
 
