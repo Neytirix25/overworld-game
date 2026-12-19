@@ -47,7 +47,7 @@ Recorded as given. Items marked **Open** differ from this spec or the design doc
 - **Normal outline:** a faint gray outline, 1 px wide.
 - **Demons:** while hidden, a demon has the normal faint gray 1 px outline. Once revealed, its outline turns black and grows to 2 to 3 px, so it looks wrong.
 - **Outline timing:** an ordinary unit's outline moves with its body. An Ulum's outline follows 0.2 seconds behind. Dagon's outline in the Astral Plane moves 0.4 seconds ahead of his body.
-- **Dagon:** he looks relatively normal in the real world and very strange in his Astral true form. More notes on the true form are still to come. The design doc's descriptions of both forms are in Dagon's row in section 3.
+- **Dagon:** he looks relatively normal in the real world and very strange in his Astral true form. The lead designer is drawing both forms, and the final look waits on that art. Their mood references so far: the real-world form is a gaunt green-grey sea creature with a humanoid upper body and an eel-like tail, long spindly limbs, fins on the arms and back, tendrils on the head and glowing eyes, in murky teal underwater light. The Astral true form is a towering mass of many eyes and faces in saturated reds, oranges and greens, dwarfing a tiny figure at its base. Open: the design doc gives the true form near-black, muted violet, dark blue and pale ivory, and the reference is red, orange and green. The design doc's descriptions of both forms are in Dagon's row in section 3.
 
 **Psionic light palettes** (her visual reference sheet):
 

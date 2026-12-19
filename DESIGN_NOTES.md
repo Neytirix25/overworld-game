@@ -83,3 +83,10 @@ warm fire glow, glowing crystals, mossy ruins). The spec changes from the design
 - The capital gate and Kingdom colours: three alternative styles for the capital gate and its guard, with guard and gate colours for each (01+02+06 green roofs and warm limestone; 01+04 timber beams and weathered copper; 03+08 pointed arches and hanging gardens). Open: which one.
 - The volcano tribe: five faction colour options (barkcloth and ochre; basalt and ember; reef and coral; scarlet and gold; obsidian and shell), six colours each. Open: which one.
 - The kit points psionics, runes and the Astral Plane toward blue; still open against the spec's violet and cyan and the violet Astral maps.
+
+## Dagon's look: mood references (lead designer, Dec 19) - recorded, not built
+
+- The lead designer is drawing both forms; the final look waits on that art. The reference images were found online, so they are not in this repo and won't ship.
+- Real-world form (reference): gaunt green-grey sea creature, humanoid upper body with an eel-like tail, long spindly limbs, fins on the arms and back, head tendrils, glowing eyes, murky teal underwater light.
+- Astral true form (reference): a towering mass of many eyes and faces in saturated reds, oranges and greens, dwarfing a tiny figure at its base.
+- Open: the Google Doc gives the true form near-black, muted violet, dark blue and pale ivory, while the reference is red, orange and green. The doc's real-world form also has four arms and a deep-sea fish head.
