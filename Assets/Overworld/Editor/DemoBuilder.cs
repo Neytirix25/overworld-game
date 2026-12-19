@@ -360,7 +360,7 @@ namespace Overworld.EditorTools
         /// <summary>Uses a character's own drawn sprite (Art/Characters/{name}) if it exists.</summary>
         static void SetNpcSprite(GameObject npc, string name)
         {
-            var sprite = PlaceholderArt.Sprite($"Characters/{name}/{name}_Down_walk0.png");
+            var sprite = ArtSheets.HasAny(name) ? ArtSheets.FirstFrame(DefaultData.AnimSet(name)) : PlaceholderArt.Sprite($"Characters/{name}/{name}_Down_walk0.png");
             var sr = npc.GetComponentInChildren<SpriteRenderer>();
             if (sprite != null && sr != null) { sr.sprite = sprite; sr.color = Color.white; }
         }
@@ -584,7 +584,7 @@ namespace Overworld.EditorTools
                 go.AddComponent<Wallet>();
                 go.AddComponent<ConsumableUser>();
                 AddSortingGroup(go);
-                ChildSprite(go, PlaceholderArt.Sprite("Characters/Player/Player_Down_walk0.png"), d.playerAnim);
+                ChildSprite(go, ArtSheets.FirstFrame(d.playerAnim) ?? PlaceholderArt.Sprite("Characters/Player/Player_Down_walk0.png"), d.playerAnim);
                 p.player = Save(go, "Player");
             }
 
@@ -599,7 +599,7 @@ namespace Overworld.EditorTools
                 go.AddComponent<Liftable>();
                 go.AddComponent<EnemyController>();
                 AddSortingGroup(go);
-                ChildSprite(go, PlaceholderArt.Sprite("Characters/Enemy/Enemy_Down_walk0.png"), d.enemyAnim);
+                ChildSprite(go, ArtSheets.FirstFrame(d.enemyAnim) ?? PlaceholderArt.Sprite("Characters/Enemy/Enemy_Down_walk0.png"), d.enemyAnim);
                 p.enemy = Save(go, "Enemy");
             }
 

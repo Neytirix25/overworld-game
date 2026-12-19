@@ -127,6 +127,8 @@ Assets/WebGLTemplates/Landscape   web page for phone builds: full screen, landsc
 
 ## Art
 
+**Making your own art:** ART_SPEC.md lists every file the game uses, with sizes, sprite sheet layouts and folders.
+
 The pixel art in `Assets/Overworld/Art` is a dusk-palette pass at 32 px per tile: characters 32x48 in four
 directions with two walk frames and an attack pose, 32x32 tiles for the kingdom and the Astral Plane, props
 (plus extra ruin dressing: brazier, crystal, pillars, fireflies), 32x32 item and power icons, the village clock

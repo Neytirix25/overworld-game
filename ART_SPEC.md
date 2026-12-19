@@ -1,0 +1,217 @@
+# Overworld art spec
+
+Everything the game needs from the art, with the sizes, sheet layouts and file names that the build picks up. Make each file to these exact sizes, drop it in its folder, and run **Overworld > Build Everything** in Unity: your file replaces the current art with the same name, and character sheets replace the current single frames. Nothing else needs changing.
+
+All designs must stay original: no characters, names or art from other games or shows.
+
+Characters marked **(undefined)** haven't been designed yet in the design doc. Their look is yours to decide.
+
+## 1. Rules for every file
+
+- **Format:** PNG with a transparent background, saved at exact size. One art pixel is one image pixel. If your tool works at 2x or 4x, shrink the result with nearest-neighbour scaling (no smoothing) to the exact size below.
+- **Edges:** hard pixel edges, no blur and no soft anti-aliasing into the background. Glows, magic and shadows can use a few semi-transparent pixels.
+- **Grid:** one tile is 32x32 pixels and one world unit. The game imports everything at 32 pixels per unit.
+- **Camera:** 640x360 pixels, about 20 tiles across and 11 tiles down, scaled up with sharp pixels.
+- **View:** top-down three-quarter view. The camera looks down at an angle, so you see the tops of heads and the fronts of walls, people and objects.
+- **Light:** from the upper left. Lit sides face up-left and shadows fall down-right.
+- **Outlines:** a dark violet outline (#120a20) around characters and props. Selective outlines (a darker shade of the colour beside them) are welcome. Ground tiles have no outline.
+- **Shading:** 4 to 6 shades per material, with shadows shifting toward blue-violet and highlights toward warm yellow.
+
+### Palette (from your dusk references)
+
+| Use | Colours |
+|---|---|
+| Night shadows and outlines | #120a20, #1a1430, #2a1c48 |
+| Violets (dusk sky, Astral Plane, psionics) | #3a2a6a, #5a3c9a, #8a5ce0, #b48cff, #f0e6ff |
+| Cyan psionic light | #2a7ad0, #48c8f0, #c4f6ff |
+| Fire and lamplight (use sparingly) | #a82a2a, #e8582c, #ffb040, #fff2c0 |
+| Moss and grass | #1e3a2c, #30563c, #4a7a44, #7aa860 |
+| Stone, blue-grey | #3a3850, #5c5a78, #8a88a8, #b8b6cc |
+| Wood and leather | #3a2018, #6a4430, #9a6a48, #c89a6a |
+
+The kingdom is muted green and stone under a dusk sky, with warm light only where something burns. The Astral Plane is deep violet stone and void with glowing violet and cyan runes.
+
+## 2. Character sprite sheets
+
+### Size and the feet point
+
+| Body | Cell (frame) size | Character height | Who |
+|---|---|---|---|
+| Standard | 96x96 | about 56 to 64 px | the player, most people and enemies, the boar, the wisp |
+| Large | 128x128 | about 80 to 96 px | Bandit Brute, Clockwork Sentinel, the Smith, Andramalech, bosses |
+
+- **Feet point:** the soles touch a line 8 pixels above the bottom edge of each cell, centred left to right. The game stands the character on that point, so keep it in the same place in every frame.
+- A small soft shadow under the feet, inside those bottom 8 pixels, is fine.
+- Room above and beside the body is for weapons, swings and spell effects.
+
+### One file per character per animation
+
+- **File:** `<Name>_<animation>.png`, for example `Player_walk.png`.
+- **Folder:** `Assets/Overworld/Art/Sheets/<Name>/`, for example `Assets/Overworld/Art/Sheets/Player/Player_walk.png`.
+- **Rows, top to bottom:** Down (facing the viewer), Left, Up (back to the viewer), Right.
+- **Left row:** leave it empty if the character looks the same mirrored. The game then flips the Right row. Draw Left only for lopsided designs, like a sword always in the same hand or a pet on one shoulder.
+- **Frames:** left to right in play order. Cells are square and touch, with no gaps, margins, borders or labels.
+- **Sheet size:** width is frames times the cell size, height is 4 times the cell size. `Player_walk.png` with 6 frames of 96x96 is 576x384.
+- The game counts frames from the width, so a different frame count works too. Empty cells at the end of a row are skipped.
+
+### Animations
+
+| File | Frames (suggested) | How it plays |
+|---|---|---|
+| `_idle` | 4 | loops at 6 per second while standing (a breath, a cape stirring) |
+| `_walk` | 6 | loops at 10 per second while moving |
+| `_attack` | 6 | once per attack, stretched to the attack's length (about 0.2 to 0.4 seconds). Wind-up, swing, follow-through |
+| `_cast` | 4 | once per power, over 0.35 seconds. Hand forward, energy gathers, release |
+| `_hurt` | 2 | once when hit, over 0.25 seconds. A flinch |
+| `_dodge` | 4 | once per dodge, over 0.22 seconds. A quick roll or dash |
+
+Loops should join up smoothly from the last frame back to the first.
+
+The player needs all six. Enemies need idle, walk, attack and hurt, and cast too if they use psionics or magic. Townspeople need idle and walk.
+
+Only the files that exist are used. A character with just `_walk` still works, and a missing animation falls back to walking.
+
+## 3. Every asset the game uses today
+
+### Player
+
+| Name | Body | Description |
+|---|---|---|
+| `Player` | Standard | The psionic protagonist **(undefined: the doc's Protagonist section is empty)**. Trained at the Monastery. The look is customisable later, so keep the base clean. Fights with telekinetic punches by default, or a Focus weapon (greatsword, rapier, a fire focus). Needs all six animations. |
+
+### Enemies
+
+| Name | Body | Description |
+|---|---|---|
+| `BanditCutthroat` | Standard | Quick road bandit with a dagger. Drops coin. |
+| `BanditBrute` | Large | Big, slow bandit who hits hard with a club. Armoured. Drops coin. |
+| `UlumSeeker` | Standard | Ulum scout who hunts the protagonist after the Monastery raid. Psychic attacks, so it needs a cast animation. **(Undefined: Ulum lore not written yet.)** |
+| `UlumThrall` | Standard | Heavier Ulum foot soldier in raiding parties. **(Undefined.)** |
+| `ClockworkSentinel` | Large | Mindless construct, immune to mind powers. Heavily armoured and slow. |
+| `AstralWisp` | Standard (small body) | Small, fast native of the Astral Plane. Floats, so the walk can be a bob. |
+| `AstralStalker` | Standard | Hunter native to the Astral Plane. Tougher than real-world enemies. |
+| `WildBoar` | Standard | Wild animal. Drops animal parts. A four-legged walk, and a charge for its attack. |
+| `Traveler` | Standard | Traveling merchant met as a friendly road encounter. Idle and walk. |
+| `Enemy` | Standard | Grey fallback used for any enemy without its own art. The game tints it. Optional. |
+| `Npc` | Standard | Plain fallback townsperson for anyone without their own art. Optional. |
+
+### Townspeople in the demo
+
+These stand still today and show their first Down idle frame, but give them idle and walk.
+
+| Name | Body | Description |
+|---|---|---|
+| `Maren` | Standard | Sister Maren, a Monastery psion who greets the player. |
+| `Warden` | Standard | Road warden who guards a pass. Helmet and spear. |
+| `Smith` | Large | Monastery smith who runs the gear upgrader. |
+
+### Story characters not in the game yet
+
+They aren't placed in the game yet, but these sheet names will be picked up the same way once they are.
+
+| Name | Body | Description |
+|---|---|---|
+| `Niles` | Standard | Niles Alverne, a transmutation wizard and romance option. Other wizards call him Professor Pleurodeles because he's obsessed with one particular axolotl, so the axolotl should be with him. Notices the first use of Compel. **(Rest of his look undefined.)** |
+| `Lilith` | Standard | A demon who can be a contact or a superboss, fought in her house, which turns hellish and grows when the fight starts. **(Undefined.)** |
+| `Andramalech` | Large | Demon boss of the demon village, behind the plot to replace the villagers. Waits alone in town at stage 4. **(Undefined.)** |
+| `Villager` | Standard | Ordinary demon-village resident. Make a few variations. |
+| `ReplacedVillager` | Standard | A demon wearing a villager's face. Nearly the same as a villager, with one small wrong detail (the doc's example: a shopkeeper who waves with the wrong hand). |
+| `Stablehand` | Standard | Villager attacked behind the stables. Needs a hurt animation. |
+| `VampireCouncilorA`, `VampireCouncilorB` | Standard | The two vampire councilors from the castle, a couple. Both can be recruited and romanced. **(Undefined.)** |
+| `LazyLich` | Standard | Undead merchant who wants the Vampire King dead. Sells goods and identifies relics at the Monastery. **(Undefined.)** |
+| Others | | The Elder Grand Master, the Champion, trainees, the Vampire King, the Captain of the Knights, the Grand Champion and the other romance characters are named in the doc but not designed yet. |
+| `Dagon` (superboss) | 256x256 or larger | The doc describes it in detail. Material form: a huge aquatic creature with a humanoid upper body and finned serpent tail, four arms (two large webbed, two smaller), short tentacles, a deep-sea fish head with gills and a crown-like fin crest, dark blue-green skin with grey underside, scales and small glowing markings, slow deliberate motion. Astral form: no fixed anatomy, interlocking limbs, spines, ribs, eyes and mouths around empty space, partly see-through, in near-black, muted violet, dark blue and pale ivory, with parts that move, vanish and reappear on their own. |
+
+## 4. Tiles (32x32)
+
+Each tile is a full 32x32 square that repeats seamlessly. Edges and corners that blend two tiles aren't supported yet.
+
+**Folder:** `Assets/Overworld/Art/Tiles/Kingdom/`
+
+| File | Description |
+|---|---|
+| `grass.png` | Dusk grass, the main ground. |
+| `grass2.png` | A grass variation with clover or moss, mixed in to break up repeats. |
+| `flowers.png` | Grass with small flowers. |
+| `path.png` | Packed earth road with a little gravel. |
+| `sand.png` | Sand. |
+| `wall.png` | Stone wall seen from above at an angle: a lit cap on top and the wall's face below. Blocks movement. |
+| `stone_floor.png` | Flagstones for the Monastery and town. |
+| `wood_floor.png` | Wooden floorboards for interiors. |
+| `water.png` | Still water reflecting the evening sky. Blocks movement. |
+| `trunk.png` | The foot of a tree, with roots. Blocks movement. |
+| `canopy.png` | Dense leaves drawn over the player, on the layer above characters. |
+| `bush.png`, `rock.png`, `fence.png` | Objects on a transparent background, sitting on the bottom of the 32x32 square. |
+
+**Folder:** `Assets/Overworld/Art/Tiles/Astral/`
+
+| File | Description |
+|---|---|
+| `ground.png` | Violet stone floor of the Astral Plane. |
+| `ground2.png` | The same floor with a glowing rune carved into it. |
+| `path.png` | A seam of light running through the stone. |
+| `wall.png` | Dark stone wall split by glowing crystal veins. Blocks movement. |
+| `void.png` | The starry void at the edge of the walkable area. |
+
+## 5. Props
+
+**Folder:** `Assets/Overworld/Art/Props/`. Any size. The game stands each prop on the middle of its bottom edge. The sizes below fit the 32-pixel grid.
+
+| File | Size | Description |
+|---|---|---|
+| `crate.png` | 32x32 | Wooden crate the player can lift and throw with Telekinesis. |
+| `lootbag.png` | about 24x20 | The bag a defeated enemy leaves behind, holding its drops. |
+| `cart.png` | 64x48 | Cart blocking a side road in the capital, lifted with Telekinesis II. |
+| `chest.png`, `chest_open.png` | 32x32 | Treasure chest, closed and open. |
+| `anvil.png` | 32x24 | The smith's anvil, the gear upgrader. |
+| `barricade_wood.png`, `barricade_stone.png`, `barricade_metal.png`, `barricade_psycrystal.png` | 32x32 | Barriers broken with Project, from weakest to hardest: wood, stone, metal, psycrystal. |
+| `rift.png` | 32x48 | A tear into the Astral Plane. Stepping through switches planes. |
+| `checkpoint.png` | 32x48 | Respawn point, a shrine the player touches. |
+| `clocktower.png` | 64x96 | The demon village's clock tower. Its small face shows the time of the current village stage. |
+| `brazier.png`, `crystal.png`, `pillar.png`, `pillar_broken.png` | any | Ruin dressing from your references. Not placed in the demo yet. |
+
+## 6. Icons (32x32)
+
+**Folder:** `Assets/Overworld/Art/Icons/`. Shown in menus and the HUD, so make them readable at small size. A dark outline helps.
+
+| Files | Description |
+|---|---|
+| `coin.png` | Gold. |
+| `dissonant_prism.png` | The second currency, placeholder name Dissonant Prism: "A small, color-shifting crystal that seems to be the dominant currency of the Astral Plane. When your mind focuses on it, the crystals seem unusually loud, and discordant." |
+| `animal_parts.png` | Animal parts that vendors buy. |
+| `relic_shard.png` | Relic, for example the Shard of Overwhelming Force. |
+| `potion_health.png`, `potion_fury.png`, `potion_shadow.png` | Health, damage and stealth potions. |
+| `focus_greatsword.png`, `focus_rapier.png`, `focus_ember.png` | Foci: a greatsword, a rapier and a fire focus. |
+| `ring.png`, `necklace.png`, `circlet.png`, `boots.png`, `cloak.png`, `belt.png` | Magic item slots. |
+| `power_push.png`, `power_pull.png`, `power_crush.png`, `power_aegis.png`, `power_teleport.png` | Telekinesis and Astral Shaping powers: Push, Pull, Crush, Aegis (a shield), Teleport. |
+| `power_mind_spike.png`, `power_sleep.png`, `power_stagger.png`, `power_charm.png`, `power_mass_havoc.png` | Telepathy powers: Mind Spike, Sleep, Stagger, Charm, Mass Havoc. |
+| `explorer_mind_reading.png`, `explorer_telekinesis.png`, `explorer_project.png`, `explorer_compel.png` | Explorer powers. Give them a look of their own so they read apart from combat powers. |
+
+## 7. Effects
+
+**Folder:** `Assets/Overworld/Art/Fx/`.
+
+| File | Size | Description |
+|---|---|---|
+| `projectile.png` | 16x16 | A psionic bolt. Draw it white or very pale: the game tints it per power. |
+| `mote.png` | 4x4 | A spark used in power effects, also pale for tinting. |
+
+These next effects aren't played by the game yet. Make them as a horizontal strip of square frames (frame size = strip height), and I'll wire them in once they exist:
+
+| File | Frame | Frames | Description |
+|---|---|---|---|
+| `sword_arc.png` | 96x96 | 4 to 6 | The glowing arc of a weapon swing, drawn for a swing to the right. |
+| `psionic_cast.png` | 96x96 | 4 to 6 | Energy gathering in a hand and bursting. |
+| `hit_spark.png` | 32x32 | 4 | A flash where a hit lands. |
+| `plane_shift.png` | 96x96 | 6 | The shimmer when the player moves between the real world and the Astral Plane. |
+
+## 8. UI
+
+**Folder:** `Assets/Overworld/Art/UI/`.
+
+| File | Size | Description |
+|---|---|---|
+| `circle.png`, `ring.png` | 128x128 | The phone's touch buttons: a filled circle and a ring. Draw them white or pale grey: the game tints them. |
+| `clock_stage1.png` to `clock_stage4.png` | 256x256 | The inspect-clock close-up of the village clock, one per story stage. The hands differ in width: hour hand thickest and shortest, minute hand medium, second hand thinnest and longest. Stage 3 reads 3:33. Stage 4 has all three hands on 6. **Stages 1 and 2: times not decided yet.** The inspect-clock screen isn't built yet. |
+
+The health, stamina, ability and currency displays are drawn by code for now, so they need no art yet.

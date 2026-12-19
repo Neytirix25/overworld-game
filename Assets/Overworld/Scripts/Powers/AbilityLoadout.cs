@@ -69,7 +69,7 @@ namespace Overworld
             };
             if (!p.effect.Execute(ctx)) return false;
             readyAt[p] = Time.time + (stats != null ? stats.ModifiedCooldown(r.cooldown, p.Tags) : r.cooldown);
-            if (anim != null) anim.PlayOneShot(AnimState.Cast, 0.2f);
+            if (anim != null) anim.PlayOneShot(AnimState.Cast, 0.35f);   // visual only: how long the cast animation plays
             return true;
         }
     }

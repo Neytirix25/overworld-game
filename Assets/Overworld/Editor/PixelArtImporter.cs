@@ -5,7 +5,7 @@ namespace Overworld.EditorTools
 {
     /// <summary>
     /// Every texture under an Art folder imports as crisp pixel art: point filter, no compression,
-    /// no mipmaps, 16 pixels per unit. Anything under Art/Characters or Art/Props gets a bottom-center
+    /// no mipmaps, 32 pixels per unit. Anything under Art/Characters or Art/Props gets a bottom-center
     /// pivot so Y sorting uses the feet.
     /// </summary>
     public class PixelArtImporter : AssetPostprocessor
@@ -22,6 +22,8 @@ namespace Overworld.EditorTools
             ti.mipmapEnabled = false;
             ti.alphaIsTransparency = true;
             ti.wrapMode = TextureWrapMode.Clamp;
+            // Sprite sheets are cut into frames by ArtSheets, which reads pixels to skip empty cells.
+            ti.isReadable = p.Contains("/Art/Sheets/");
 
             var s = new TextureImporterSettings();
             ti.ReadTextureSettings(s);

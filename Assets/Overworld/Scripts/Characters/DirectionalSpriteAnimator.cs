@@ -24,6 +24,20 @@ namespace Overworld
         {
             if (target == null) target = GetComponent<SpriteRenderer>();
             body = GetComponentInParent<CharacterBody>();
+            health = GetComponentInParent<Health>();
+            if (health != null) health.Damaged += OnDamaged;
+        }
+
+        Health health;
+
+        void OnDestroy() { if (health != null) health.Damaged -= OnDamaged; }
+
+        // A hit flinch, when the character's art has a hurt animation; attacks and casts aren't cut short.
+        void OnDamaged(DamageInfo info, float amount)
+        {
+            if (animationSet == null || !animationSet.Has(AnimState.Hurt) || amount <= 0) return;
+            if (Time.time < oneShotUntil && (oneShot == AnimState.Attack || oneShot == AnimState.Cast)) return;
+            PlayOneShot(AnimState.Hurt, 0.25f);
         }
 
         public void PlayOneShot(AnimState state, float duration)
@@ -52,6 +66,12 @@ namespace Overworld
 
             int frame;
             if (state == AnimState.Idle && clip.state != AnimState.Idle) frame = 0; // idle falls back to first walk frame
+            else if (start >= 0 && clip.state == state && oneShotUntil > oneShotStart)
+            {
+                // One-shots (attack, cast, dodge, hurt) are stretched to the action's length, so every frame shows.
+                float t = (Time.time - oneShotStart) / (oneShotUntil - oneShotStart);
+                frame = Mathf.Min(clip.frames.Length - 1, Mathf.FloorToInt(t * clip.frames.Length));
+            }
             else
             {
                 int raw = Mathf.FloorToInt((Time.time - clipStart) * clip.framesPerSecond);

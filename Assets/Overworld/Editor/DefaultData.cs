@@ -69,7 +69,16 @@ namespace Overworld.EditorTools
             s.npcAnim = AnimSet("Npc");
         }
 
-        static SpriteAnimationSet AnimSet(string who)
+        // Hand-made sheets in Art/Sheets/<who>/ (see ART_SPEC.md) replace the single frames every time
+        // Build Everything runs; without sheets the set keeps the single-frame art.
+        internal static SpriteAnimationSet AnimSet(string who)
+        {
+            var set = SingleFrameAnimSet(who);
+            ArtSheets.Fill(set, who);
+            return set;
+        }
+
+        static SpriteAnimationSet SingleFrameAnimSet(string who)
         {
             return EditorUtil.Asset<SpriteAnimationSet>($"{D}/Animation/{who}Anim.asset", a =>
             {
@@ -300,7 +309,7 @@ namespace Overworld.EditorTools
             {
                 init(e);
                 // Each enemy has its own drawn sprites (Art/Characters/<file>); fall back to the tintable generic set.
-                if (PlaceholderArt.Sprite($"Characters/{file}/{file}_Down_walk0.png") != null)
+                if (ArtSheets.HasAny(file) || PlaceholderArt.Sprite($"Characters/{file}/{file}_Down_walk0.png") != null)
                 {
                     e.animationSet = AnimSet(file);
                     e.tint = Color.white;

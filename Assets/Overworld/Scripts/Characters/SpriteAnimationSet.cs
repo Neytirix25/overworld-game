@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Overworld
 {
-    public enum AnimState { Idle, Walk, Attack, Dodge, Hurt, Cast }
+    public enum AnimState { Idle, Walk, Attack, Dodge, Hurt, Cast }   // keep the order: saved assets store these as numbers
 
     [Serializable]
     public class DirectionalClip
@@ -39,6 +39,13 @@ namespace Overworld
             if (state != AnimState.Walk && state != AnimState.Idle) return Find(AnimState.Walk, facing, out flipX);
             if (state == AnimState.Idle) return Find(AnimState.Walk, facing, out flipX);
             return null;
+        }
+
+        /// <summary>True when the set has its own frames for this state (no fallback).</summary>
+        public bool Has(AnimState s)
+        {
+            for (int i = 0; i < clips.Count; i++) if (clips[i].state == s && clips[i].frames != null && clips[i].frames.Length > 0) return true;
+            return false;
         }
 
         DirectionalClip Exact(AnimState s, Facing f)
