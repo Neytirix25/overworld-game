@@ -1,0 +1,5 @@
+name: Tournament Grounds
+x: 96
+y: 96
+zone: Capital
+encounters: off

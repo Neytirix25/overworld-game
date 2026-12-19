@@ -1,0 +1,5 @@
+name: Astral Demon Village
+x: 48
+y: 32
+zone: AstralDemonVillage
+encounters: off

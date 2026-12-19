@@ -1,0 +1,5 @@
+name: Vampire Village
+x: -48
+y: 64
+zone: VampireVillage
+encounters: off

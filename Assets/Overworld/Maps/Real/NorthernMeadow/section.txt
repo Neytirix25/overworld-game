@@ -1,0 +1,5 @@
+name: Northern Meadow
+x: 0
+y: 96
+zone: NorthernMeadow
+encounters: on

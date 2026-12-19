@@ -1,0 +1,5 @@
+name: Astral Ruins
+x: -48
+y: -32
+zone: AstralRuins
+encounters: on

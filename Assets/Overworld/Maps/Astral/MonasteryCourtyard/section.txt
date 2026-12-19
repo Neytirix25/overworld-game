@@ -1,0 +1,5 @@
+name: Astral Monastery Courtyard
+x: 0
+y: 32
+zone: AstralMonastery
+encounters: on

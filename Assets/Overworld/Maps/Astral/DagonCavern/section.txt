@@ -1,0 +1,5 @@
+name: Astral Dagon Cavern
+x: 48
+y: -32
+zone: AstralDagon
+encounters: on

@@ -1,0 +1,5 @@
+name: Demon Village
+x: 48
+y: 32
+zone: DemonVillage
+encounters: off

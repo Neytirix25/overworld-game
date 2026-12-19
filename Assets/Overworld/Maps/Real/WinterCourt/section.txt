@@ -1,0 +1,5 @@
+name: Winter Court
+x: -48
+y: 32
+zone: WinterCourt
+encounters: off

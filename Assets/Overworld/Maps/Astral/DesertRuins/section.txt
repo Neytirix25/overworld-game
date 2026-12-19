@@ -1,0 +1,5 @@
+name: Astral Desert Ruins
+x: 0
+y: -32
+zone: AstralDesert
+encounters: on

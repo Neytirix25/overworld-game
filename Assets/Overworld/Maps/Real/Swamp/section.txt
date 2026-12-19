@@ -1,0 +1,5 @@
+name: Swamp
+x: 48
+y: 0
+zone: Swamp
+encounters: on

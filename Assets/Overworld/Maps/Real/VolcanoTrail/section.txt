@@ -1,0 +1,5 @@
+name: Volcano Trail
+x: 96
+y: 32
+zone: Volcano
+encounters: on

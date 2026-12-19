@@ -1,0 +1,5 @@
+name: Desert Road
+x: 0
+y: 0
+zone: DesertRoad
+encounters: on
