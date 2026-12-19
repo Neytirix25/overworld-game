@@ -555,8 +555,52 @@ namespace Overworld.EditorTools
             go.transform.SetParent(parent, false);
             go.transform.position = new Vector3(x, y, 0);
             RootSprite(go, $"Props/{file}.png");
+            AnimateProp(go, file);
             var c = go.AddComponent<BoxCollider2D>();
             c.size = new Vector2(0.8f, 0.35f); c.offset = new Vector2(0, 0.18f);
+        }
+
+        /// <summary>
+        /// Loops Art/Fx/{prop}_anim.png on a prop when that strip exists: frames side by side,
+        /// each the size of Art/Props/{prop}.png, standing on the same bottom-centre point.
+        /// </summary>
+        static void AnimateProp(GameObject go, string prop)
+        {
+            string stripPath = $"{PlaceholderArt.Art}/Fx/{prop}_anim.png";
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(stripPath);
+            if (tex == null) return;
+            var still = PlaceholderArt.Sprite($"Props/{prop}.png");
+            int fw = still != null ? Mathf.RoundToInt(still.rect.width) : tex.height;
+            if (fw <= 0 || tex.width % fw != 0)
+            {
+                Debug.LogWarning($"[Overworld] {stripPath}: expected frames {fw} px wide side by side; skipped.");
+                return;
+            }
+            var strip = EditorUtil.Asset<SpriteStrip>($"{EditorUtil.Root}/Data/Animation/{prop}_anim.asset", null);
+            if (!ArtSheets.FirstTimeThisBuild("prop:" + prop) && strip.frames != null && strip.frames.Length > 0)
+            {
+                // Already cut earlier in this build: reuse, so other props keep their frames.
+                var again = go.GetComponent<MapAnimation>();
+                if (again == null) again = go.AddComponent<MapAnimation>();
+                again.frames = strip.frames; again.framesPerSecond = 8f;
+                return;
+            }
+            ArtSheets.ClearSprites(strip);
+            var frames = new List<Sprite>();
+            for (int c = 0; c < tex.width / fw; c++)
+            {
+                var s = Sprite.Create(tex, new Rect(c * fw, 0, fw, tex.height), new Vector2(0.5f, 0f), ArtSheets.PixelsPerUnit, 0, SpriteMeshType.FullRect);
+                s.name = $"{prop}_anim_{c}";
+                AssetDatabase.AddObjectToAsset(s, strip);
+                frames.Add(s);
+            }
+            strip.frames = frames.ToArray();
+            EditorUtility.SetDirty(strip);
+            AssetDatabase.SaveAssets();
+            var anim = go.GetComponent<MapAnimation>();
+            if (anim == null) anim = go.AddComponent<MapAnimation>();
+            anim.frames = strip.frames;
+            anim.framesPerSecond = 8f;
         }
 
         static SpriteRenderer RootSprite(GameObject go, string sprite, string layer = "Objects")
@@ -742,6 +786,7 @@ namespace Overworld.EditorTools
             {
                 var go = new GameObject("AstralRift");
                 RootSprite(go, "Props/rift.png");
+                AnimateProp(go, "rift");
                 var c = go.AddComponent<CircleCollider2D>();
                 c.isTrigger = true; c.radius = 0.45f; c.offset = new Vector2(0, 0.6f);
                 go.AddComponent<AstralRift>();
@@ -750,6 +795,7 @@ namespace Overworld.EditorTools
             {
                 var go = new GameObject("Checkpoint");
                 RootSprite(go, "Props/checkpoint.png");
+                AnimateProp(go, "checkpoint");
                 var c = go.AddComponent<BoxCollider2D>();
                 c.isTrigger = true; c.size = new Vector2(1.4f, 1.2f); c.offset = new Vector2(0, 0.4f);
                 go.AddComponent<Checkpoint>();

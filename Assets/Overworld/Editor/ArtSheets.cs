@@ -53,6 +53,9 @@ namespace Overworld.EditorTools
         /// <summary>Call once at the start of a build so changed sheets are cut again.</summary>
         public static void BeginBuild() { filledThisBuild.Clear(); }
 
+        /// <summary>True the first time a key is seen in this build, so shared frames are cut only once.</summary>
+        public static bool FirstTimeThisBuild(string key) => filledThisBuild.Add(key);
+
         /// <summary>Refills an animation set from the character's sheets. Returns false when there are none.</summary>
         public static bool Fill(SpriteAnimationSet set, string who)
         {

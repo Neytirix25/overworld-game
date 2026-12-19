@@ -170,6 +170,8 @@ Each tile is a full 32x32 square that repeats seamlessly. Edges and corners that
 | `clocktower.png` | 64x96 | The demon village's clock tower. Its small face shows the time of the current village stage. |
 | `brazier.png`, `crystal.png`, `pillar.png`, `pillar_broken.png` | any | Ruin dressing from your references. Not placed in the demo yet. |
 
+**Moving props:** a prop can have a looping animation in `Art/Fx/<prop>_anim.png`: its frames side by side, each the same size as the prop's own picture, standing on the same bottom-middle point. The game plays it at 8 frames a second for `rift`, `checkpoint`, `brazier` and `crystal`.
+
 ## 6. Icons (32x32)
 
 **Folder:** `Assets/Overworld/Art/Icons/`. Shown in menus and the HUD, so make them readable at small size. A dark outline helps.
