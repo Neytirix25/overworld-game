@@ -71,6 +71,62 @@ The player needs all six. Enemies need idle, walk, attack and hurt, and cast too
 
 Only the files that exist are used. A character with just `_walk` still works, and a missing animation falls back to walking.
 
+### Walk and idle, frame by frame
+
+A walk reads as smooth when every frame shows a clearly different leg position. If two frames could be swapped without anyone noticing, the cycle looks like it stutters, however many frames it has. Between neighbouring frames, the feet and hands should move about 3 to 5 pixels.
+
+**Ground line:** the feet point sits 8 pixels above the bottom of the 96 pixel cell. In every frame, the foot that is on the ground touches that line, and the body stays centred in the cell (within 1 pixel left or right). The game moves the character, so never draw the figure drifting across the cell.
+
+#### Walk cycle, 8 frames
+
+Each step has four poses. The second step repeats the first with the other leg.
+
+| Frame | Pose | Legs | Arms | Body height |
+|---|---|---|---|---|
+| 1 | Contact | right foot forward, left foot back, both touching the ground, legs at their widest | left arm forward, right arm back | normal |
+| 2 | Down | right leg takes the weight and bends a little, left heel lifts | arms at their widest swing | 1 pixel lower |
+| 3 | Passing | right leg straight under the body, left foot lifts and passes it | arms pass the body, close to the sides | normal |
+| 4 | Up | right leg pushes off on its toe, left foot reaches forward | arms start to swap | 1 pixel higher |
+| 5 | Contact | left foot forward, right foot back, both touching the ground | right arm forward, left arm back | normal |
+| 6 | Down | left leg takes the weight, right heel lifts | arms at their widest swing | 1 pixel lower |
+| 7 | Passing | left leg under the body, right foot passes it | arms pass the body | normal |
+| 8 | Up | left leg pushes off, right foot reaches forward | arms start to swap | 1 pixel higher |
+
+Frame 8 leads straight back into frame 1, so the loop never jumps. The head, hair and cape follow the body's 1 pixel bob, and loose cloth or hair can trail one frame behind it.
+
+**With 6 frames:** draw contact, down and passing for each leg (frames 1, 2, 3, 5, 6 and 7 above) and leave out the two up frames.
+
+#### What each row shows
+
+- **Down (walking toward the viewer):** the forward foot sits 3 to 4 pixels lower on the sheet than the back foot and looks slightly bigger. The back foot is partly hidden by the forward leg. The forward hand swings toward the viewer, lower and a little bigger, and the other hand moves behind the hip. The shoulders can tip 1 pixel with each step.
+- **Up (walking away):** the same as Down, seen from behind. The forward foot sits higher on the sheet, and the sole of the lifting back foot can show for a frame.
+- **Right (walking to the side):** a full side-on stride. At contact the front heel and back toe touch the ground with the feet spread wide. The far arm and leg are a shade darker so the two legs stay easy to tell apart.
+- **Left:** leave it empty and the game mirrors Right, unless the design is lopsided.
+
+#### Breathing idle
+
+The idle should look like the same pose breathing, not like a new pose.
+
+- Chest, shoulders and head rise 1 pixel on the in-breath and come back down.
+- Cape, hair or sleeves can move 1 pixel, a frame after the body.
+- The feet never move. The arms stay the same distance from the body, and the outline keeps the same width in every frame. A frame where the arms swing out makes the whole sprite pop.
+- A slow breath looks calmer. Repeating cells is fine, for example 8 cells: rest, rest, rise, rise, rise, rise, rest, rest.
+
+#### Matching the steps to the movement speed
+
+For the feet to look planted, the distance the character moves during one cycle should match how far the feet travel in it.
+
+Distance per cycle = movement speed × frames ÷ frames per second.
+
+- **Today's settings:** the player moves 160 pixels a second, and the walk has 6 frames at 10 a second. One cycle takes 0.6 seconds and covers 96 pixels, which is 48 pixels per step.
+- **A natural walking step** for a figure about 70 pixels tall, like the player, is about 20 to 30 pixels.
+- So at today's settings a walking pose will look like it slides. A planted foot in the Right row would have to move back 16 pixels each frame (160 ÷ 10) to keep up.
+
+Two ways to line them up, which are yours to choose. Nothing has been changed yet:
+
+- **Keep today's speed and draw a run:** a wider stride of about 45 to 50 pixels, a forward lean and a 2 to 3 pixel bob.
+- **Keep a walk and slow the character:** for example 96 pixels a second (3 tiles a second) with 8 frames at 12 a second, which gives 32 pixels per step.
+
 ## 3. Every asset the game uses today
 
 ### Player
