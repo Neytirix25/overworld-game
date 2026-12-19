@@ -31,6 +31,52 @@ Characters marked **(undefined)** haven't been designed yet in the design doc. T
 
 The kingdom is muted green and stone under a dusk sky, with warm light only where something burns. The Astral Plane is deep violet stone and void with glowing violet and cyan runes.
 
+### Faction colours and outlines (lead designer notes, Dec 19)
+
+Recorded as given. Items marked **Open** differ from this spec or the design doc and still need a decision.
+
+| Faction | Signature colour | Shadow | Midtone | Highlight |
+|---|---|---|---|---|
+| Psions | astral blue | #1A2A4F | #42629B | #8AADE7 |
+| Vampires | crimson | #500F22 | #A51D38 | #E95C67 |
+| Undead | sickly (spectral) green | #103725 | #248050 | #78D79A |
+| Demons | black | #040308 | #08060B | #110F16 |
+| Winter Court fae | soft pastel pink | #87556F | #D596AC | #FFD3E2 |
+
+- **Psions row:** these are the colours for psionic spell effects, not only for psion characters.
+- **Normal outline:** a faint gray outline, 1 px wide.
+- **Demons:** while hidden, a demon has the normal faint gray 1 px outline. Once revealed, its outline turns black and grows to 2 to 3 px, so it looks wrong.
+- **Outline timing:** an ordinary unit's outline moves with its body. An Ulum's outline follows 0.2 seconds behind. Dagon's outline in the Astral Plane moves 0.4 seconds ahead of his body.
+- **Dagon:** he looks relatively normal in the real world and very strange in his Astral true form. More notes on the true form are still to come. The design doc's descriptions of both forms are in Dagon's row in section 3.
+
+**Psionic light palettes** (her visual reference sheet):
+
+| Use | Colours |
+|---|---|
+| Psionics, the protagonist | #1A2A4F, #42629B, #8AADE7, #C7DAFA, #F8FAFF |
+| Astral Plane | #152152, #324A9C, #6A86EA, #B2C7FA, #F4F7FF |
+| Runes and enchantments | #13274D, #3462A4, #60B9F7, #B1E7FF, #F6FEFF |
+
+**Psycrystals:** each cluster has a broad base and a few uneven points, with one spire rising well above the others. Use milky white with pale blue in the cloudy interior, and leave a dark edge where two spires overlap.
+
+**The vampire court** (proposed palettes):
+
+| Use | Colours | Note |
+|---|---|---|
+| Court dress | #17101D, #500F22, #A51D38, #B9874D, #F2E2CD | Put the strongest reds on velvet. Pick out collars and clasps in ivory and antique gold. |
+| State rooms | #14111B, #392633, #65202A, #975D3A, #F4C985 | Keep curtains and runners a shade darker than a vampire's coat. Save bright gold for candlelight. |
+| Castle exterior | #0D101B, #22283D, #45526B, #788DA0, #DDE1D8 | Stack dark spires against a pale sky. Let moonlight catch the roof edges and upper windows. |
+
+**Open:**
+
+- **Normal outline colour:** these notes say faint gray, but section 1 of this spec says dark violet (#120a20), which is what the current art uses.
+- **Psionic colours:** these notes make psionics astral blue, but the palette in section 1 lists violet and cyan for psionics and the Astral Plane.
+- **Psycrystals:** these notes make them milky white and pale blue, but the current psycrystal barricade is violet, following the Dec 19 dusk references.
+- **Vampires and undead:** the design doc puts the vampire court under the Undead faction, but these notes give vampires crimson and undead green. Which colour do the Lazy Lich and other non-vampire undead use?
+- **Missing factions:** the Ulum, the Kingdom, the Knights, the volcano tribe, the Monastery psions and the minor factions have no colour yet. Do they keep the normal outline?
+- **What the colour colours:** is a faction's colour only its outline, or also its clothing and magic accents?
+- **How outlines are drawn:** for an outline to lag behind or run ahead of the body, the game has to draw it separately from the sprite. Until that's built, outlines stay painted into the sheets.
+
 ## 2. Character sprite sheets
 
 ### Size and the feet point

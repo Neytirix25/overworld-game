@@ -65,3 +65,13 @@ warm fire glow, glowing crystals, mossy ruins). The spec changes from the design
 - The player keeps the full speed of 5 tiles (160 pixels) a second, and moves with a run.
 - Art: `Player_run.png`, 8 frames at 14 a second, about 46 pixels per step (ART_SPEC.md "Run, frame by frame").
 - The game plays `_run` at 3.5 tiles a second or faster when a character has that sheet, and `_walk` for slower moves (the stick pushed part way, stepping during a swing). Without a run sheet it walks, as before.
+
+## Faction colours, outlines and Dagon's forms (lead designer, Dec 19) - recorded, not built
+
+- Faction colours: psionicists blue, undead sickly green, vampires crimson, demons black, Winter Court fae soft pastel pink. Hex values (shadow, midtone, highlight) are in ART_SPEC.md "Faction colours and outlines".
+- The psions colour row is for psionic spell effects (the reference sheet labels it the protagonist's).
+- Normal outline: faint gray, 1 px. Demons keep that while hidden; once revealed their outline turns black and 2 to 3 px wide so they look wrong.
+- Outline timing: ordinary units' outlines move with the body; an Ulum's outline follows 0.2 s behind; Dagon's outline in the Astral Plane moves 0.4 s ahead.
+- Dagon looks relatively normal in the real world and very strange in his Astral true form. More notes from the lead designer are still to come; the Google Doc already describes both forms.
+- Reference sheet also gives psionic light palettes (protagonist, Astral Plane, runes), psycrystal look (milky white, pale blue cloudy interior, broad base, one tall spire) and proposed vampire court palettes.
+- Open (not settled): normal outline gray vs the art spec's dark violet #120a20; psionics astral blue vs the spec's violet and cyan; white psycrystals vs the current violet ones; vampires crimson vs the Google Doc grouping them under Undead (green) - which colour the Lazy Lich uses; colours for Ulum, the Kingdom, Knights, volcano tribe, Monastery psions and minor factions; whether the colour is outline only or also clothing and magic; lagging or leading outlines need the game to draw outlines separately from the sprite (not built).
