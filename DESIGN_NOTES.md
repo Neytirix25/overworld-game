@@ -157,4 +157,10 @@ Open: floor counts per rift (20 is an example); the currency's name (dissonant c
   - Form 2: the tall, lanky, hunched form with long arms and fingers (the sheets the game showed before this pack).
   - Form 3: a feral form with hair exploding into tendrils, clawed, scuttling run and a claw and hair-lash attack.
 - Files: `Art/Sheets/LilithForm1|2|3/` and `Art/Sheets/Revealed/LilithForm1|2|3/`.
-- The game can't swap forms yet: that needs the boss fight's phases (not built). OPEN: when each form appears (for example the start of the fight, the room turning hellish, low health).
+- The game can't swap forms yet: that needs the boss fight's phases (not built).
+- Lead designer (Dec 19), Lilith's three stages:
+  1. Before the reveal she seems totally human, like the other demons. No sheet for this human Lilith exists yet.
+  2. After she reveals she is a demon, in her house: the small pale woman (Form 1, the top-left drawing in the designer's image).
+  3. The monstrous form is her combat form.
+- OPEN: which sheet is the monstrous combat form (Form 2 tall lanky, or Form 3 feral).
+- Form 1 stays the default in `Sheets/Lilith/` for now. Once a human pre-reveal Lilith sheet exists, that becomes the default instead.
