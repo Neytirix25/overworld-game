@@ -84,6 +84,36 @@ What to block:
 - Only the footprint of tall things: the trunk of a tree or the walls of a house. The player can then walk behind the parts on the overhead layer.
 - The section’s outer edge, except where it opens onto the next section.
 
+## Making moving frames, step by step
+
+A moving map is the still scene drawn 6 times, with only a few things changing from frame to frame. The game loops the frames, so the player sees water, fire and light moving while everything they walk on stays put.
+
+1. **Start from the finished still.** Frame 1 is your current `ground.png`, and overhead frame 1 is your current `overhead.png`.
+2. **Pick what moves.** Choose a few things per section, like water, flames, smoke, leaves, banners, fog, glowing runes, lava or glyphs. Everything else stays pixel for pixel the same in every frame.
+3. **Plan one loop.** Make 6 frames and set `fps: 6` in `section.txt`, so the loop lasts one second. Draw each movement as a cycle that ends where it started, like a flame that rises and falls or a glow that brightens and dims. Frame 6 has to lead smoothly back into frame 1.
+4. **Keep the movement small.** Leaves and ripples move 1 to 3 pixels a frame. Flames change shape. Glows change by one or two shades. Never flash or brighten the whole scene, because it’s tiring to look at and can be unsafe for some players.
+5. **Move the overhead with the ground.** If something moving is on the overhead layer, like a swaying treetop or a banner on a roof, make overhead frames too, with the same number of frames. Overhead frame 3 always shows with ground frame 3. If nothing on the overhead moves, keep one `overhead.png`.
+6. **Don’t move what the player touches.** Walls, shorelines, cliff edges, tree trunks, roofs, doorways and exits stay exactly where they are, so `collision.png` and `markers.png` still fit every frame. Keep each ground frame fully opaque and 1536x1024.
+7. **Name the files.** `ground_01.png` to `ground_06.png`, plus `overhead_01.png` to `overhead_06.png` if the overhead moves. Once the frames are in the folder the game uses them instead of `ground.png`, so you can leave the still out.
+8. **Check the loop.** Flip through the frames in order and then from 6 back to 1. Only the moving parts should change, and nothing should jump.
+
+The props the game places itself, like the rift, checkpoint, braziers and crystals, already move from your animation strips. Only what’s painted into the scene needs these frames.
+
+### Example: the Monastery Courtyard
+
+Four things move: the rune circle, the four braziers, the forge smoke and the big tree. The tree’s top is on the overhead, so this section gets overhead frames too.
+
+| Frame | Rune circle | Brazier flames | Forge smoke | Tree top (overhead) |
+| --- | --- | --- | --- | --- |
+| 1 | As in the still | Shape A | Puff at the chimney | At rest |
+| 2 | One shade brighter | Shape B | Up 3 px | 1 px right |
+| 3 | Two shades brighter | Shape C | Up 6 px | 1 px right |
+| 4 | One shade brighter | Shape A | Up 9 px, fainter | At rest |
+| 5 | As in the still | Shape B | Fading out, new puff forming | 1 px left |
+| 6 | One shade darker | Shape C | Small puff at the chimney | 1 px left |
+
+`section.txt` gets one new line, `fps: 6`. The Astral Monastery works the same way: its runes pulse violet and cyan, a few stars in the void twinkle, and the braziers flicker. Other sections follow the same pattern, like the Capital’s fountain water falling and the Volcano Trail’s lava glowing brighter and dimmer.
+
 ## Markers
 
 `markers.png` puts the game’s working pieces on the map. It comes in the same two sizes as the collision picture. Mark a tile by putting at least one pixel of the exact colour below inside it, fully opaque and with smoothing off. Each marked tile gets one thing, standing at the bottom middle of the tile.
