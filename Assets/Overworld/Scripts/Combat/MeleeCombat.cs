@@ -122,6 +122,10 @@ namespace Overworld
             var focus = equipment != null ? equipment.Focus : null;
             if (focus != null && focus.convertsDamageType) type = focus.damageType;
 
+            // Weapon swings show the arc; telekinetic punches don't.
+            if (form.branch != WeaponBranch.TelekineticFists)
+                SpriteFx.SwordArc(SpriteFx.Chest(transform) + dir * 0.6f, dir, 0.18f);
+
             var hits = Physics2D.OverlapBoxAll(center, size, 0f, hitMask);
             var done = new HashSet<Health>();
             foreach (var c in hits)

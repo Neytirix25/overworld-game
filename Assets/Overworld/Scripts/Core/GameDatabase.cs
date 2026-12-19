@@ -13,6 +13,12 @@ namespace Overworld
         [Tooltip("Unlit material for effect rings. Referenced here so web and phone builds include its shader.")]
         public Material fxMaterial;
 
+        [Header("Effect frames (cut from Art/Fx strips by Build Everything)")]
+        public Sprite[] swordArc;
+        public Sprite[] psionicCast;
+        public Sprite[] hitSpark;
+        public Sprite[] planeShift;
+
         static GameDatabase cached;
         public static GameDatabase Get
         {

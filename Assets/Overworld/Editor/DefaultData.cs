@@ -42,6 +42,7 @@ namespace Overworld.EditorTools
 
         public static Set Generate()
         {
+            ArtSheets.BeginBuild();
             var s = new Set();
             EditorUtil.EnsureFolder(EditorUtil.Root + "/Resources");
             s.balance = EditorUtil.Asset<GameBalance>(EditorUtil.Root + "/Resources/GameBalance.asset", null);
@@ -304,17 +305,19 @@ namespace Overworld.EditorTools
         }
 
         // ------------------------------------------------------------------ enemies
-        static EnemyDefinition E(string file, Action<EnemyDefinition> init) =>
-            EditorUtil.Asset<EnemyDefinition>($"{D}/Enemies/{file}.asset", e =>
+        static EnemyDefinition E(string file, Action<EnemyDefinition> init)
+        {
+            var def = EditorUtil.Asset<EnemyDefinition>($"{D}/Enemies/{file}.asset", init);
+            // An enemy with its own sheets (Art/Sheets/<file>) uses them, also when they're added after
+            // the first build; otherwise it keeps the tintable generic set.
+            if (ArtSheets.HasAny(file))
             {
-                init(e);
-                // Each enemy has its own drawn sprites (Art/Characters/<file>); fall back to the tintable generic set.
-                if (ArtSheets.HasAny(file) || PlaceholderArt.Sprite($"Characters/{file}/{file}_Down_walk0.png") != null)
-                {
-                    e.animationSet = AnimSet(file);
-                    e.tint = Color.white;
-                }
-            });
+                def.animationSet = AnimSet(file);
+                def.tint = Color.white;
+                EditorUtility.SetDirty(def);
+            }
+            return def;
+        }
 
         static void Enemies(Set s)
         {

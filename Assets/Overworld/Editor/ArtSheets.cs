@@ -46,10 +46,18 @@ namespace Overworld.EditorTools
             return false;
         }
 
+        // Characters already cut in this build. Cutting again would delete the sprites that
+        // prefabs and the scene made earlier in the same build point to.
+        static readonly HashSet<string> filledThisBuild = new HashSet<string>();
+
+        /// <summary>Call once at the start of a build so changed sheets are cut again.</summary>
+        public static void BeginBuild() { filledThisBuild.Clear(); }
+
         /// <summary>Refills an animation set from the character's sheets. Returns false when there are none.</summary>
         public static bool Fill(SpriteAnimationSet set, string who)
         {
             if (set == null || !HasAny(who)) return false;
+            if (!filledThisBuild.Add(who)) return true;
             string setPath = AssetDatabase.GetAssetPath(set);
             foreach (var old in AssetDatabase.LoadAllAssetRepresentationsAtPath(setPath))
                 if (old is Sprite) Object.DestroyImmediate(old, true);
@@ -86,6 +94,35 @@ namespace Overworld.EditorTools
             EditorUtility.SetDirty(set);
             AssetDatabase.SaveAssets();
             return true;
+        }
+
+        /// <summary>
+        /// Cuts a horizontal effect strip (square frames, frame size = strip height) into sprites saved
+        /// inside <paramref name="owner"/>. Returns an empty array when the file isn't there.
+        /// </summary>
+        public static Sprite[] Strip(string path, Object owner, string name)
+        {
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (tex == null || owner == null) return new Sprite[0];
+            int cell = tex.height;
+            if (tex.width % cell != 0) Debug.LogWarning($"{path}: expected a row of square frames (width a multiple of the height).");
+            int n = Mathf.Max(1, tex.width / cell);
+            var list = new List<Sprite>();
+            for (int c = 0; c < n; c++)
+            {
+                var s = Sprite.Create(tex, new Rect(c * cell, 0, cell, cell), new Vector2(0.5f, 0.5f), PixelsPerUnit, 0, SpriteMeshType.FullRect);
+                s.name = $"{name}_{c}";
+                AssetDatabase.AddObjectToAsset(s, owner);
+                list.Add(s);
+            }
+            return list.ToArray();
+        }
+
+        /// <summary>Removes sprites an earlier build saved inside <paramref name="owner"/>.</summary>
+        public static void ClearSprites(Object owner)
+        {
+            foreach (var old in AssetDatabase.LoadAllAssetRepresentationsAtPath(AssetDatabase.GetAssetPath(owner)))
+                if (old is Sprite) Object.DestroyImmediate(old, true);
         }
 
         /// <summary>The first idle (or walk) frame facing down, for things that show one still pose.</summary>

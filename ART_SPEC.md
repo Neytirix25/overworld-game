@@ -97,7 +97,7 @@ Only the files that exist are used. A character with just `_walk` still works, a
 
 ### Townspeople in the demo
 
-These stand still today and show their first Down idle frame, but give them idle and walk.
+These stand in place and play their idle animation facing down. Give them idle and walk.
 
 | Name | Body | Description |
 |---|---|---|
@@ -196,7 +196,7 @@ Each tile is a full 32x32 square that repeats seamlessly. Edges and corners that
 | `projectile.png` | 16x16 | A psionic bolt. Draw it white or very pale: the game tints it per power. |
 | `mote.png` | 4x4 | A spark used in power effects, also pale for tinting. |
 
-These next effects aren't played by the game yet. Make them as a horizontal strip of square frames (frame size = strip height), and I'll wire them in once they exist:
+These are horizontal strips of square frames (frame size = strip height). The game plays sword_arc on weapon swings (not telekinetic punches), psionic_cast on every power, hit_spark where a hit lands, and plane_shift when the player moves between planes:
 
 | File | Frame | Frames | Description |
 |---|---|---|---|

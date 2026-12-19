@@ -49,17 +49,20 @@ namespace Overworld
 
         void LateUpdate()
         {
-            if (animationSet == null || body == null) return;
+            if (animationSet == null) return;
+            // Townspeople have no body: they idle facing down.
+            Facing facing = body != null ? body.Facing : Facing.Down;
+            bool moving = body != null && body.Velocity.sqrMagnitude > 0.05f;
             AnimState state;
             float start;
             if (Time.time < oneShotUntil) { state = oneShot; start = oneShotStart; }
             else
             {
-                state = body.Velocity.sqrMagnitude > 0.05f ? AnimState.Walk : AnimState.Idle;
+                state = moving ? AnimState.Walk : AnimState.Idle;
                 start = -1;
             }
 
-            var clip = animationSet.Find(state, body.Facing, out bool flip);
+            var clip = animationSet.Find(state, facing, out bool flip);
             if (clip == null) return;
             if (clip != lastClip) { lastClip = clip; clipStart = Time.time; }
             if (start >= 0) clipStart = start;

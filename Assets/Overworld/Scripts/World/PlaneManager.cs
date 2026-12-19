@@ -17,8 +17,8 @@ namespace Overworld
         public Light2D globalLight;
         public Color realLightColor = Color.white;
         public float realLightIntensity = 1f;
-        public Color astralLightColor = new Color(0.75f, 0.7f, 1f);
-        public float astralLightIntensity = 0.9f;
+        public Color astralLightColor = new Color(0.92f, 0.9f, 1f);
+        public float astralLightIntensity = 1f;
         public Volume astralVolume;
         public GameObject astralParticles;
         public float blendSpeed = 4f;
@@ -33,6 +33,8 @@ namespace Overworld
             if (plane == current) return;
             current = plane;
             if (astralParticles != null) astralParticles.SetActive(plane == WorldPlane.Astral);
+            var player = FindFirstObjectByType<PlayerController>();
+            if (player != null) SpriteFx.PlaneShift(player.transform);
             PlaneChanged?.Invoke(plane);
         }
 

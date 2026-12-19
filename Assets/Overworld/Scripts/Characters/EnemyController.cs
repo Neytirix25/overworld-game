@@ -93,7 +93,10 @@ namespace Overworld
                     {
                         attackLandsAt = Time.time + definition.attackWindup;
                         nextAttackAt = Time.time + definition.attackCooldown;
-                        if (anim != null) anim.PlayOneShot(AnimState.Attack, definition.attackWindup + 0.1f);
+                        // Psychic attackers (like the Ulum Seeker) use their cast animation when they have one.
+                        var set = definition.animationSet;
+                        bool casts = definition.damageType == DamageType.Psychic && set != null && set.Has(AnimState.Cast);
+                        if (anim != null) anim.PlayOneShot(casts ? AnimState.Cast : AnimState.Attack, definition.attackWindup + 0.1f);
                     }
                 }
                 else if (!held) body.SetDesiredVelocity(to.normalized * definition.moveSpeed);

@@ -6,7 +6,7 @@ namespace Overworld.EditorTools
     /// <summary>
     /// Every texture under an Art folder imports as crisp pixel art: point filter, no compression,
     /// no mipmaps, 32 pixels per unit. Anything under Art/Characters or Art/Props gets a bottom-center
-    /// pivot so Y sorting uses the feet.
+    /// pivot so Y sorting uses the feet. Sheets under Art/Sheets are cut into frames by ArtSheets.
     /// </summary>
     public class PixelArtImporter : AssetPostprocessor
     {

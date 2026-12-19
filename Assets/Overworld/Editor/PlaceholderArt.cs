@@ -44,6 +44,7 @@ namespace Overworld.EditorTools
             var enemy = new CharPalette { body = C("d8d8d8"), shade = C("a8a8a8"), skin = C("e8e8e8"), hair = C("8a8a8a"), accent = C("ffffff"), eye = C("202020") };
             var npc = new CharPalette { body = C("d9b84a"), shade = C("a9872e"), skin = C("e8b98a"), hair = C("6b4a2a"), accent = C("fff1a8"), eye = C("1b1b2a") };
             foreach (var (name, pal) in new[] { ("Player", player), ("Enemy", enemy), ("Npc", npc) })
+                if (!ArtSheets.HasAny(name))   // hand-made sheets replace these stand-ins
                 foreach (Facing f in Enum.GetValues(typeof(Facing)))
                     for (int frame = 0; frame < 3; frame++)
                         Write(written, $"{Art}/Characters/{name}/{name}_{f}_{FrameName(frame)}.png", 16, 24, px => DrawCharacter(px, pal, f, frame));

@@ -129,11 +129,11 @@ Assets/WebGLTemplates/Landscape   web page for phone builds: full screen, landsc
 
 **Making your own art:** ART_SPEC.md lists every file the game uses, with sizes, sprite sheet layouts and folders.
 
-The pixel art in `Assets/Overworld/Art` is a dusk-palette pass at 32 px per tile: characters 32x48 in four
-directions with two walk frames and an attack pose, 32x32 tiles for the kingdom and the Astral Plane, props
-(plus extra ruin dressing: brazier, crystal, pillars, fireflies), 32x32 item and power icons, the village clock
-faces and touch buttons. Characters the design doc doesn't describe yet (the protagonist, Niles Alverne, Lilith,
-Andramalech, the vampire councilors, the Lazy Lich, villagers) are drafts for the designer to change.
+The art in `Assets/Overworld/Art` is the designer's own pack (Dec 19), made to ART_SPEC.md: character sprite
+sheets in `Art/Sheets/<Name>/` (96x96 cells, 128x128 for large bodies, 256x256 for Dagon), 32x32 tiles for the
+kingdom and the Astral Plane, props, 32x32 icons, effect strips, the village clock faces and touch buttons.
+Build Everything cuts the sheets into animations. Sheets for characters not placed yet (Niles, Lilith,
+Andramalech, villagers, the vampire councilors, the Lazy Lich, Dagon) are ready for when they are.
 
 ## Tuning and replacing art
 
@@ -141,8 +141,8 @@ Andramalech, the vampire councilors, the Lazy Lich, villagers) are drafts for th
   enemies, factions, zones and loot are separate assets under `Data/`. Re-running Build Everything keeps
   your edits (it only creates missing assets) but rebuilds the demo scene.
 - **Art:** overwrite any PNG under `Assets/Overworld/Art/` with your own at the same size. Anything under
-  `Art/` imports as crisp pixel art (point filter, no compression, 32 px per unit); `Art/Characters` and
-  `Art/Props` get a feet pivot for Y sorting. Animation frames are listed in `Data/Animation/*Anim`.
+  `Art/` imports as crisp pixel art (point filter, no compression, 32 px per unit); `Art/Props` get a feet
+  pivot for Y sorting, and sheets in `Art/Sheets` are cut into the animation sets in `Data/Animation/*Anim`.
 
 ## How the engine pieces fit the brief
 

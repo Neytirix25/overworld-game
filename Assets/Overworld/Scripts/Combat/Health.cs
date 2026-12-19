@@ -77,6 +77,7 @@ namespace Overworld
             status?.OnDamaged();
             if (body != null && info.knockback.sqrMagnitude > 0) body.ApplyKnockback(info.knockback);
             Damaged?.Invoke(info, dmg);
+            if (dmg > 0) SpriteFx.HitSpark(SpriteFx.Chest(transform));
 
             if (current <= 0)
             {

@@ -158,6 +158,12 @@ namespace Overworld.EditorTools
 
             var chest = Place(pf.chest, 2.5f, 11f, "Courtyard Chest", s.transform);
             chest.GetComponent<Chest>().loot = data.chestLoot;
+
+            // Ruin dressing from the art references.
+            Decor("brazier", 10.2f, 11.6f, s.transform);
+            Decor("brazier", 13.8f, 11.6f, s.transform);
+            Decor("pillar", 21.5f, 12.2f, s.transform);
+            Decor("pillar_broken", 21.5f, 2.2f, s.transform);
             return s;
         }
 
@@ -231,8 +237,9 @@ namespace Overworld.EditorTools
         static MapSection BuildAstral(Transform player)
         {
             int x0 = 0, y0 = -30, w = 24, h = 14;
-            FillGround(x0, y0, w, h, "AstralGround", "AstralGround2");
-            for (int x = x0 + 2; x < x0 + w - 1; x++) { Paint(ground, x, y0 + 6, "AstralPath"); Paint(ground, x, y0 + 7, "AstralPath"); }
+            FillGround(x0, y0, w, h, "AstralGround", "AstralGround2", 11);   // glowing runes stay rare
+            // The astral path tile is a light seam running north-south, so the east-west road turns it.
+            for (int x = x0 + 2; x < x0 + w - 1; x++) { PaintTurned(ground, x, y0 + 6, "AstralPath"); PaintTurned(ground, x, y0 + 7, "AstralPath"); }
             for (int y = y0 + 2; y < y0 + h - 2; y++) { Paint(ground, 11, y, "AstralPath"); Paint(ground, 12, y, "AstralPath"); }
             Border(x0, y0, w, h, "AstralWall");
             for (int x = 15; x <= 18; x++) for (int y = y0 + 2; y <= y0 + 3; y++) Paint(walls, x, y, "AstralVoid");
@@ -243,6 +250,11 @@ namespace Overworld.EditorTools
             foreach (var (sx, sy) in new[] { (5f, y0 + 9f), (12f, y0 + 3f), (19f, y0 + 11f) })
                 s.spawnPoints.Add(Marker("Spawn point", sx, sy, s.transform));
             Place(pf.checkpoint, 6.5f, y0 + 8f, "Astral Checkpoint", s.transform);
+
+            Decor("crystal", 8.5f, y0 + 11.3f, s.transform);
+            Decor("crystal", 15.5f, y0 + 10.3f, s.transform);
+            Decor("crystal", 21.2f, y0 + 4.3f, s.transform);
+            Decor("pillar_broken", 3.5f, y0 + 3.3f, s.transform);
             return s;
         }
 
@@ -299,11 +311,21 @@ namespace Overworld.EditorTools
 
         static void Paint(Tilemap map, int x, int y, string tile) => map.SetTile(new Vector3Int(x, y, 0), PlaceholderArt.Tile(tile));
 
-        static void FillGround(int x0, int y0, int w, int h, string a, string b)
+        /// <summary>Paints a tile turned a quarter turn, for an east-west stretch of a tile drawn running north-south.</summary>
+        static void PaintTurned(Tilemap map, int x, int y, string tile)
+        {
+            var p = new Vector3Int(x, y, 0);
+            map.SetTile(p, PlaceholderArt.Tile(tile));
+            map.SetTileFlags(p, TileFlags.None);
+            map.SetTransformMatrix(p, Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0, 0, 90), Vector3.one));
+        }
+
+        /// <summary>Main ground tile with the variation tile mixed in, about one tile in <paramref name="every"/>.</summary>
+        static void FillGround(int x0, int y0, int w, int h, string a, string b, int every = 5)
         {
             for (int x = x0; x < x0 + w; x++)
                 for (int y = y0; y < y0 + h; y++)
-                    Paint(ground, x, y, ((x * 7 + y * 13) % 5 == 0) ? b : a);
+                    Paint(ground, x, y, ((x * 7 + y * 13) % every == 0) ? b : a);
         }
 
         static void Border(int x0, int y0, int w, int h, string tile, int[] eastGap = null, int[] westGap = null)
@@ -357,12 +379,18 @@ namespace Overworld.EditorTools
             return go;
         }
 
-        /// <summary>Uses a character's own drawn sprite (Art/Characters/{name}) if it exists.</summary>
+        /// <summary>Gives a townsperson their own sheets (Art/Sheets/{name}), playing their idle animation.</summary>
         static void SetNpcSprite(GameObject npc, string name)
         {
-            var sprite = ArtSheets.HasAny(name) ? ArtSheets.FirstFrame(DefaultData.AnimSet(name)) : PlaceholderArt.Sprite($"Characters/{name}/{name}_Down_walk0.png");
             var sr = npc.GetComponentInChildren<SpriteRenderer>();
-            if (sprite != null && sr != null) { sr.sprite = sprite; sr.color = Color.white; }
+            if (sr == null || !ArtSheets.HasAny(name)) return;
+            var set = DefaultData.AnimSet(name);
+            var sprite = ArtSheets.FirstFrame(set);
+            if (sprite == null) return;
+            sr.sprite = sprite; sr.color = Color.white;
+            var anim = sr.GetComponent<DirectionalSpriteAnimator>();
+            if (anim == null) anim = sr.gameObject.AddComponent<DirectionalSpriteAnimator>();
+            anim.animationSet = set;
         }
 
         static void Inhabitant(EnemyDefinition def, FactionDefinition faction, float x, float y, Transform parent, int level)
@@ -395,10 +423,11 @@ namespace Overworld.EditorTools
                 profile = ScriptableObject.CreateInstance<VolumeProfile>();
                 AssetDatabase.CreateAsset(profile, path);
                 var ca = profile.Add<ColorAdjustments>(true);
-                ca.hueShift.Override(-18f);
-                ca.saturation.Override(20f);
-                ca.contrast.Override(10f);
-                ca.colorFilter.Override(new Color(0.85f, 0.8f, 1f));
+                // Light touch: the designer's astral art carries its own violet palette (Dec 19).
+                ca.hueShift.Override(-6f);
+                ca.saturation.Override(10f);
+                ca.contrast.Override(8f);
+                ca.colorFilter.Override(new Color(0.95f, 0.92f, 1f));
                 var vg = profile.Add<Vignette>(true);
                 vg.intensity.Override(0.3f);
                 vg.color.Override(new Color(0.15f, 0.05f, 0.3f));
@@ -512,6 +541,18 @@ namespace Overworld.EditorTools
             return sr;
         }
 
+        /// <summary>A prop from Art/Props that only blocks at its base. Skipped when its file is missing.</summary>
+        static void Decor(string file, float x, float y, Transform parent)
+        {
+            if (PlaceholderArt.Sprite($"Props/{file}.png") == null) return;
+            var go = new GameObject(file) { layer = OverworldSetup.PropsLayer };
+            go.transform.SetParent(parent, false);
+            go.transform.position = new Vector3(x, y, 0);
+            RootSprite(go, $"Props/{file}.png");
+            var c = go.AddComponent<BoxCollider2D>();
+            c.size = new Vector2(0.8f, 0.35f); c.offset = new Vector2(0, 0.18f);
+        }
+
         static SpriteRenderer RootSprite(GameObject go, string sprite, string layer = "Objects")
         {
             var sr = go.AddComponent<SpriteRenderer>();
@@ -612,7 +653,8 @@ namespace Overworld.EditorTools
                 go.AddComponent<MindReadable>();
                 go.AddComponent<CompelTarget>();
                 AddSortingGroup(go);
-                ChildSprite(go, PlaceholderArt.Sprite("Characters/Npc/Npc_Down_walk0.png"), null);
+                var npcSet = ArtSheets.HasAny("Npc") ? DefaultData.AnimSet("Npc") : null;
+                ChildSprite(go, ArtSheets.FirstFrame(npcSet) ?? PlaceholderArt.Sprite("Characters/Npc/Npc_Down_walk0.png"), npcSet);
                 p.npc = Save(go, "Npc");
             }
 
@@ -623,8 +665,9 @@ namespace Overworld.EditorTools
                 c.size = new Vector2(0.7f, 0.5f); c.offset = new Vector2(0, 0.25f);
                 go.AddComponent<GearUpgrader>();
                 AddSortingGroup(go);
-                var smithSprite = PlaceholderArt.Sprite("Characters/Smith/Smith_Down_walk0.png");
-                var sr = ChildSprite(go, smithSprite != null ? smithSprite : PlaceholderArt.Sprite("Characters/Npc/Npc_Down_walk0.png"), null);
+                var smithSet = ArtSheets.HasAny("Smith") ? DefaultData.AnimSet("Smith") : null;
+                var smithSprite = ArtSheets.FirstFrame(smithSet) ?? PlaceholderArt.Sprite("Characters/Smith/Smith_Down_walk0.png");
+                var sr = ChildSprite(go, smithSprite != null ? smithSprite : PlaceholderArt.Sprite("Characters/Npc/Npc_Down_walk0.png"), smithSet);
                 if (smithSprite == null) sr.color = new Color(1f, 0.7f, 0.5f);
                 p.upgrader = Save(go, "GearUpgrader");
             }
@@ -720,6 +763,13 @@ namespace Overworld.EditorTools
                 items.Add(AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid)));
             db.allItems = items.ToArray();
             db.fxMaterial = FxMaterial();
+            // Effect strips (ART_SPEC.md section 7). Missing files leave the effect off.
+            ArtSheets.ClearSprites(db);
+            string fx = PlaceholderArt.Art + "/Fx/";
+            db.swordArc = ArtSheets.Strip(fx + "sword_arc.png", db, "sword_arc");
+            db.psionicCast = ArtSheets.Strip(fx + "psionic_cast.png", db, "psionic_cast");
+            db.hitSpark = ArtSheets.Strip(fx + "hit_spark.png", db, "hit_spark");
+            db.planeShift = ArtSheets.Strip(fx + "plane_shift.png", db, "plane_shift");
             EditorUtility.SetDirty(db);
             d.database = db;
             AssetDatabase.SaveAssets();
