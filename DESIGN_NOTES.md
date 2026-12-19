@@ -180,3 +180,18 @@ Open: floor counts per rift (20 is an example); the currency's name (dissonant c
 - The Ulum would step in to stop any apocalypse-level event, because organics are literally livestock for their reproduction.
 - That also gives a specific reason why the gods don't act more directly against the Ulum as multiversal invaders.
 - Heaven and hell have a pact of indirectness only, so the gods can't simply wipe out the demons. The Ulum are under no such obligation.
+
+## Evil factions in random encounters (lead designer, Dec 19) - not built yet
+- When a random encounter spawns, Ulum, undead and demons are hostile to each other.
+- Ulum and demons go for each other first, even over attacking the player.
+
+## The desert's extinct race and the Ulum's arrival (lead designer, Dec 19)
+- The archaeologist in the desert has a mystery: were the extinct race clerics or psions? The answer is both. To them, mastery of the mind and of reality was the best way to worship their deity.
+- The Ulum can't reproduce in psionically awakened beings, so they exterminated that race as an unnecessary risk.
+- One of the superbosses is a shade of that race's deity, now forgotten and starved of worshippers.
+- The gods didn't know about this extermination when they all signed off on giving the Ulum access to the world.
+- The mystery of what the Ulum are is tied to how they arrived in the first place. The first hints come on the player's first trip to the desert.
+- Link worth noting (not settled): the protagonist is a psion, and the Ulum can't reproduce in psionically awakened beings.
+
+## Why the world still uses swords and castles (lead designer, Dec 19)
+- Human civilization is only about a thousand years old.
