@@ -59,3 +59,9 @@ warm fire glow, glowing crystals, mossy ruins). The spec changes from the design
 - Characters 32x48 (big bodies 36x52), still four directions, two walk frames and an attack pose.
 - Pixel Perfect Camera at 640x360 (was 320x180), 32 assets PPU; the camera shows the same area of the world.
 - Icons 32x32, clock faces and touch buttons 128x128.
+
+## Player movement: run, not walk (decided Dec 19)
+
+- The player keeps the full speed of 5 tiles (160 pixels) a second, and moves with a run.
+- Art: `Player_run.png`, 8 frames at 14 a second, about 46 pixels per step (ART_SPEC.md "Run, frame by frame").
+- The game plays `_run` at 3.5 tiles a second or faster when a character has that sheet, and `_walk` for slower moves (the stick pushed part way, stepping during a swing). Without a run sheet it walks, as before.

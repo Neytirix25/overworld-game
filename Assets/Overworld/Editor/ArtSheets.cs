@@ -29,6 +29,7 @@ namespace Overworld.EditorTools
         {
             new AnimSpec("idle", AnimState.Idle, 6, true),
             new AnimSpec("walk", AnimState.Walk, 10, true),
+            new AnimSpec("run", AnimState.Run, 14, true),   // played at full speed when the sheet exists (ART_SPEC.md run guide)
             new AnimSpec("attack", AnimState.Attack, 14, false),
             new AnimSpec("cast", AnimState.Cast, 10, false),
             new AnimSpec("hurt", AnimState.Hurt, 8, false),

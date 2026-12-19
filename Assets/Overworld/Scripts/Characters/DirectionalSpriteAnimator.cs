@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Overworld
 {
     /// <summary>
-    /// Plays 4-direction sprite flipbooks from a SpriteAnimationSet: walking while moving,
+    /// Plays 4-direction sprite flipbooks from a SpriteAnimationSet: walking or running while moving,
     /// and one-shot states (attack, dodge, hurt, cast) when combat code asks for them.
     /// </summary>
     [RequireComponent(typeof(SpriteRenderer))]
@@ -12,6 +12,8 @@ namespace Overworld
         public SpriteAnimationSet animationSet;
         [Tooltip("Optional child renderer. Defaults to this object's SpriteRenderer.")]
         public SpriteRenderer target;
+        [Tooltip("At or above this speed (tiles per second) a character with a run sheet plays it instead of walking. The player's full speed is 5.")]
+        public float runFromSpeed = 3.5f;
 
         CharacterBody body;
         AnimState oneShot;
@@ -52,13 +54,18 @@ namespace Overworld
             if (animationSet == null) return;
             // Townspeople have no body: they idle facing down.
             Facing facing = body != null ? body.Facing : Facing.Down;
-            bool moving = body != null && body.Velocity.sqrMagnitude > 0.05f;
+            float speed = body != null ? body.Velocity.magnitude : 0f;
+            bool moving = speed * speed > 0.05f;
             AnimState state;
             float start;
             if (Time.time < oneShotUntil) { state = oneShot; start = oneShotStart; }
             else
             {
-                state = moving ? AnimState.Walk : AnimState.Idle;
+                // Full speed plays the run sheet (walk if there is none); slow moves, like a stick pushed
+                // part way or stepping during a swing, play the walk.
+                state = !moving ? AnimState.Idle
+                      : speed >= runFromSpeed && animationSet.Has(AnimState.Run) ? AnimState.Run
+                      : AnimState.Walk;
                 start = -1;
             }
 

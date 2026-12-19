@@ -60,6 +60,7 @@ The kingdom is muted green and stone under a dusk sky, with warm light only wher
 |---|---|---|
 | `_idle` | 4 | loops at 6 per second while standing (a breath, a cape stirring) |
 | `_walk` | 6 | loops at 10 per second while moving |
+| `_run` | 8 | loops at 14 per second while moving at full speed. Slower moves play _walk |
 | `_attack` | 6 | once per attack, stretched to the attack's length (about 0.2 to 0.4 seconds). Wind-up, swing, follow-through |
 | `_cast` | 4 | once per power, over 0.35 seconds. Hand forward, energy gathers, release |
 | `_hurt` | 2 | once when hit, over 0.25 seconds. A flinch |
@@ -67,7 +68,7 @@ The kingdom is muted green and stone under a dusk sky, with warm light only wher
 
 Loops should join up smoothly from the last frame back to the first.
 
-The player needs all six. Enemies need idle, walk, attack and hurt, and cast too if they use psionics or magic. Townspeople need idle and walk.
+The player needs all six, plus _run for moving at full speed. Enemies need idle, walk, attack and hurt, and cast too if they use psionics or magic. Townspeople need idle and walk.
 
 Only the files that exist are used. A character with just `_walk` still works, and a missing animation falls back to walking.
 
@@ -122,10 +123,46 @@ Distance per cycle = movement speed × frames ÷ frames per second.
 - **A natural walking step** for a figure about 70 pixels tall, like the player, is about 20 to 30 pixels.
 - So at today's settings a walking pose will look like it slides. A planted foot in the Right row would have to move back 16 pixels each frame (160 ÷ 10) to keep up.
 
-Two ways to line them up, which are yours to choose. Nothing has been changed yet:
+Two ways to line them up. The choice made on Dec 19 is the first one, so the player gets a run (see Run, frame by frame below):
 
 - **Keep today's speed and draw a run:** a wider stride of about 45 to 50 pixels, a forward lean and a 2 to 3 pixel bob.
 - **Keep a walk and slow the character:** for example 96 pixels a second (3 tiles a second) with 8 frames at 12 a second, which gives 32 pixels per step.
+
+### Run, frame by frame
+
+Decision (Dec 19): the player keeps today's speed of 160 pixels a second, and moves with a run.
+
+**File:** `Player_run.png`, the same layout as every sheet: 4 rows (Down, Left, Up, Right), 96 pixel cells, feet point 8 pixels above the cell bottom. 8 frames make it 768x384. Any character can have a `_run` sheet. Without one, it walks.
+
+**When it plays:** at 3.5 tiles a second or faster, which is the player at full speed. Slower moves still play `_walk`: the stick pushed part way, or stepping during a swing (about 56 pixels a second). Keep `Player_walk.png` for those.
+
+**Speed match:** the run plays 8 frames at 14 a second. One cycle takes 0.57 seconds and covers about 91 pixels, so each step is about 46 pixels. A foot on the ground moves back about 11 pixels each frame (160 ÷ 14), so alternate 11 and 12 pixel moves to keep it planted.
+
+| Frame | Pose | Legs | Arms | Body height |
+|---|---|---|---|---|
+| 1 | Contact | right foot lands ahead, under the knee; left leg behind, heel up | left arm forward, right arm back, elbows bent | 1 pixel lower |
+| 2 | Down | right knee bends under the weight; left knee swings forward | arms at their widest swing | 2 pixels lower |
+| 3 | Push | right leg straightens and pushes off its toe; left knee drives forward and up | arms pass the body | normal |
+| 4 | Flight | both feet 2 to 3 pixels off the ground line; right foot kicks up behind, left knee high in front | arms start to swap | 1 pixel higher |
+| 5 | Contact | left foot lands ahead; right leg behind, heel up | right arm forward, left arm back | 1 pixel lower |
+| 6 | Down | left knee bends under the weight; right knee swings forward | arms at their widest swing | 2 pixels lower |
+| 7 | Push | left leg pushes off; right knee drives forward and up | arms pass the body | normal |
+| 8 | Flight | both feet off the ground; left foot kicks up behind, right knee high in front | arms start to swap | 1 pixel higher |
+
+Frame 8 leads straight back into frame 1. Compared with the walk:
+
+- **Stride:** the feet spread about 30 to 36 pixels at contact, and the rest of each step happens in the air.
+- **Bob:** 3 pixels from lowest (down) to highest (flight), against 2 for the walk.
+- **Lean:** the head and shoulders sit ahead of the hips, 2 pixels forward in the Right row. In the Down row the head sits 1 pixel lower, and in the Up row 1 pixel higher.
+- **Arms:** bent at the elbow, with the hands travelling about 6 to 8 pixels between front and back.
+- **Hair and cape:** they stream back and trail the body by a frame.
+
+#### What each run row shows
+
+- **Down:** at contact the forward foot sits 5 to 6 pixels lower on the sheet than the back foot. On the flight frames the forward knee overlaps the lower body, and the kicked-back foot shows only its toe behind the leg.
+- **Up:** the same seen from behind. The forward foot sits higher on the sheet, and the sole of the kicked-back foot shows clearly on the flight frames.
+- **Right:** the full side-on run, with the lean and the back foot kicking up behind. Shade the far arm and leg darker.
+- **Left:** leave it empty and the game mirrors Right.
 
 ## 3. Every asset the game uses today
 

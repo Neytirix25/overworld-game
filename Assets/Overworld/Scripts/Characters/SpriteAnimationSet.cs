@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Overworld
 {
-    public enum AnimState { Idle, Walk, Attack, Dodge, Hurt, Cast }   // keep the order: saved assets store these as numbers
+    public enum AnimState { Idle, Walk, Attack, Dodge, Hurt, Cast, Run }   // keep the order: saved assets store these as numbers
 
     [Serializable]
     public class DirectionalClip
@@ -36,6 +36,7 @@ namespace Overworld
                 c = Exact(state, Facing.Right);
                 if (c != null) { flipX = true; return c; }
             }
+            // Run, attack, cast, dodge and hurt fall back to walking when a sheet doesn't have them.
             if (state != AnimState.Walk && state != AnimState.Idle) return Find(AnimState.Walk, facing, out flipX);
             if (state == AnimState.Idle) return Find(AnimState.Walk, facing, out flipX);
             return null;
