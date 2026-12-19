@@ -98,3 +98,55 @@ warm fire glow, glowing crystals, mossy ruins). The spec changes from the design
 - Mission boards send the player into the planes for companion gifts, randomized items of higher quality than normal drops, and the crystal currency.
 - Open: the designer calls the currency "dissonant crystal"; the placeholder name so far is "Dissonant Prism", and the Google Doc leaves it open ("Crystal currency, name open").
 - A bigger writeup from the designer is coming.
+
+## Elemental Rifts (lead designer writeup, Dec 19) - recorded, not built
+
+Each of the four elemental rifts leads to a procedurally generated, multi-floor dungeon with its own environmental mechanics, enemy populations, loot tables and secrets.
+
+| Rift | Location | Environmental mechanics |
+|---|---|---|
+| Air | Northern capital | Wind currents, floating islands, electrical storms, knockback |
+| Earth | Southern desert | Collapsing tunnels, destructible walls, buried chambers, earthquakes |
+| Fire | Eastern volcano | Lava flows, eruptions, spreading fires, explosive terrain |
+| Water | Western tundra | Changing water levels, freezing surfaces, currents, unstable ice |
+
+- The capital's perpetually pleasant spring breeze comes from the Air plane, an apocalyptic realm of hurricanes and lightning storms.
+
+**Dungeon structure.** Each dungeon has a set number of floors; the floors themselves are generated. Example 20-floor dungeon:
+
+| Floor | Contents |
+|---|---|
+| 1-4 | Randomized floors |
+| 5 | Guaranteed landmark or special encounter |
+| 6-9 | Randomized floors |
+| 10 | Handcrafted chamber and checkpoint |
+| 11-14 | Increasingly dangerous randomized floors |
+| 15 | Guaranteed special encounter |
+| 16-19 | Deep elemental territory |
+| 20 | Handcrafted final chamber |
+
+Predetermined rooms can also have a chance to appear on randomized floors: hidden merchants, treasure vaults, rare enemy lairs, ancient ruins, stranded adventurers, environmental puzzles, entrances to secret floors, extremely rare encounters.
+
+**Not roguelite.** Enter with existing equipment and abilities; earn normal experience; keep discovered equipment and currency; keep permanent progression; resume from checkpoints on death; a fresh dungeon is generated only when deliberately starting a new expedition; no temporary build selection or mandatory run-specific upgrades.
+
+**Quest board.** A notice board at the Monastery where requests about the elemental planes periodically appear. The player can accept several requests for the same dungeon at once. Examples:
+
+| Request | Objective |
+|---|---|
+| Missing Expedition | Rescue an archaeologist stranded on Earth floor 7 |
+| Unusual Specimen | Defeat a rare elemental on Fire floor 12 |
+| Lost Property | Recover a merchant's missing belongings on Air floor 4 |
+| Research Materials | Collect five pieces of exceptionally dense elemental ice |
+| Escort | Accompany a researcher to a particular landmark |
+| Extermination | Eliminate a designated group of invasive creatures |
+
+Companions periodically post requests that fit their interests: the Lazy Lich wants an exceptionally rare magical material; Professor Pleurodeles wants a living specimen of a creature with unusual regenerative abilities; the Captain of the Knights needs someone to recover a missing patrol.
+
+Open: floor counts per rift (20 is an example); the currency's name (dissonant crystal vs placeholder Dissonant Prism).
+
+## Dagon's fight and concept art (lead designer, Dec 19) - recorded, not built
+
+- The real-world (prime material) form should read as the classic Lovecraft Dagon. When the fight seems over, the astral anchors shatter and he flees to the Astral Plane. Following him there reveals his true form, which has the outline weirdness, while space breaks down. The designer has more ideas for conveying that.
+- He is the hardest enemy and the final superboss, so not an immediate priority.
+- Concept art (two images, kept outside this repo until their source is confirmed): prime form is a dark teal-blue fish-man with a crown of fins, yellow eyes, two large clawed webbed arms and two small arms, scaled shoulders, a pale striped belly, a serpent tail and glowing green markings, in murky underwater light. True form is a broken, many-eyed mass of bone spines, toothed mouths, scaled teal coils, clawed limbs and see-through violet parts against violet space.
+- The concept art uses violet, bone ivory and teal, like the Google Doc's astral palette. The true-form palette question now leans that way, not toward the red, orange and green reference; not closed until the designer's final art.
