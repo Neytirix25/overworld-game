@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace Overworld
 {
@@ -71,32 +70,6 @@ namespace Overworld
             GUI.color = Color.white; GUI.Label(new Rect(r.x + 4, r.y, r.width, r.height), label, small);
         }
 
-        /// <summary>
-        /// Temporary on-screen check for "can't move" (Dec 19): what the game sees from the keyboard and what
-        /// the player body does with it. F1 hides it. Remove once movement is confirmed on the web build.
-        /// </summary>
-        static bool showMovementCheck = true;
-        void MovementCheck(PlayerController player, float W)
-        {
-            var kb = Keyboard.current;
-            if (kb != null && kb.f1Key.wasPressedThisFrame) showMovementCheck = !showMovementCheck;
-            if (!showMovementCheck) return;
-            var input = GameInput.Instance;
-            var body = player.GetComponent<CharacterBody>();
-            var rb = body != null ? body.Rigidbody : null;
-            string keys = kb == null ? "no keyboard found" : (kb.anyKey.isPressed ? "a key is down" : "no key down");
-            string wasd = kb == null ? "-" : $"{(kb.wKey.isPressed || kb.upArrowKey.isPressed ? "up " : "")}{(kb.sKey.isPressed || kb.downArrowKey.isPressed ? "down " : "")}{(kb.aKey.isPressed || kb.leftArrowKey.isPressed ? "left " : "")}{(kb.dKey.isPressed || kb.rightArrowKey.isPressed ? "right" : "")}";
-            string text =
-                $"Build {Application.version}   (F1 hides this)\n" +
-                $"Keyboard: {keys}, move keys: {(wasd.Length > 0 ? wasd : "none")}\n" +
-                $"Controls on: {(input != null && input.Gameplay != null && input.Gameplay.enabled ? "yes" : "NO")}   move input {player.LastMoveInput.x:0.00},{player.LastMoveInput.y:0.00}   speed {player.LastMoveSpeed:0.0}\n" +
-                $"Body: {(rb == null ? "none" : rb.bodyType + (rb.simulated ? "" : " NOT simulated") + $" vel {rb.linearVelocity.x:0.0},{rb.linearVelocity.y:0.0}")}   pos {player.transform.position.x:0.0},{player.transform.position.y:0.0}\n" +
-                $"Time scale {Time.timeScale:0.##}   focused {(Application.isFocused ? "yes" : "no")}   touch mode {(TouchControls.Active ? "yes" : "no")}";
-            var r = new Rect(W - 480, 80, 470, 76);
-            GUI.color = new Color(0, 0, 0, 0.65f); GUI.DrawTexture(r, white); GUI.color = Color.white;
-            GUI.Label(new Rect(r.x + 6, r.y + 3, r.width - 12, r.height), text, small);
-        }
-
         void OnGUI()
         {
             Styles();
@@ -131,8 +104,6 @@ namespace Overworld
             if (ed != null && !TouchControls.Active) GUI.Label(new Rect(W - 330, 28, 320, 32), $"Encounter: {ed.LastResult}\nchance {ed.LastChance:P0}, roll {ed.LastRoll:0.00}", small);
             if (ed != null && TouchControls.Active) GUI.Label(new Rect(W - 330, 28, 320, 18), $"Encounter: {ed.LastResult}", small);
             if (tk != null && tk.Held != null) GUI.Label(new Rect(W - 330, 60, 320, 18), $"Holding {tk.Held.name} (click to throw)", small);
-
-            MovementCheck(player, W);
 
             if (!TouchControls.Active && Time.realtimeSinceStartup < 30f)
                 GUI.Label(new Rect(10, 78, 360, 18), "Move: WASD or arrow keys. Click the game first if keys do nothing.", small);
