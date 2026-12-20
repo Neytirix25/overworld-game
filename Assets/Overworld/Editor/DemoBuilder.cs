@@ -48,6 +48,7 @@ namespace Overworld.EditorTools
             systems.AddComponent<RespawnManager>();
             var planes = systems.AddComponent<PlaneManager>();
             var hud = systems.AddComponent<DebugHud>();
+            systems.AddComponent<TestMenu>();
             hud.testRelic = d.shard;
             hud.testFoci = new[] { d.greatswordFocus, d.rapierFocus, d.emberFocus };
             TouchUIBuilder.Build();
@@ -614,10 +615,12 @@ namespace Overworld.EditorTools
 
         static void FeetCollider(GameObject go)
         {
+            // Walking uses a small capsule around the feet (the spot between them is where the character
+            // stands); combat has its own hit checks. Keeps feet from climbing a wall face or a trunk.
             var c = go.AddComponent<CapsuleCollider2D>();
             c.direction = CapsuleDirection2D.Horizontal;
-            c.size = new Vector2(0.7f, 0.4f);
-            c.offset = new Vector2(0, 0.2f);
+            c.size = new Vector2(0.5f, 0.24f);
+            c.offset = new Vector2(0, 0.1f);
         }
 
         static GameObject Save(GameObject go, string name)
@@ -626,6 +629,21 @@ namespace Overworld.EditorTools
             var prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/{name}.prefab");
             Object.DestroyImmediate(go);
             return prefab;
+        }
+
+        /// <summary>Contact shadow and light/shade tint for a character (lead designer notes, Dec 20).</summary>
+        static void Grounded(GameObject go, bool tint = true)
+        {
+            go.AddComponent<GroundShadow>();
+            if (tint) go.AddComponent<CharacterTint>();
+        }
+
+        /// <summary>A prop whose sprite is a child, so Telekinesis can raise the sprite while its shadow stays on the ground.</summary>
+        static SpriteRenderer ChildPropSprite(GameObject go, string sprite)
+        {
+            var child = new GameObject("Sprite");
+            child.transform.SetParent(go.transform, false);
+            return RootSprite(child, sprite);
         }
 
         static void AddSortingGroup(GameObject go)
@@ -676,6 +694,7 @@ namespace Overworld.EditorTools
                 go.AddComponent<ConsumableUser>();
                 go.AddComponent<PlayerController>(); // reads the controls; without it the player can't move and the HUD stays hidden
                 AddSortingGroup(go);
+                Grounded(go);
                 ChildSprite(go, ArtSheets.FirstFrame(d.playerAnim) ?? PlaceholderArt.Sprite("Characters/Player/Player_Down_walk0.png"), d.playerAnim);
                 p.player = Save(go, "Player");
             }
@@ -691,6 +710,7 @@ namespace Overworld.EditorTools
                 go.AddComponent<Liftable>();
                 go.AddComponent<EnemyController>();
                 AddSortingGroup(go);
+                Grounded(go);
                 ChildSprite(go, ArtSheets.FirstFrame(d.enemyAnim) ?? PlaceholderArt.Sprite("Characters/Enemy/Enemy_Down_walk0.png"), d.enemyAnim);
                 p.enemy = Save(go, "Enemy");
             }
@@ -704,6 +724,7 @@ namespace Overworld.EditorTools
                 go.AddComponent<MindReadable>();
                 go.AddComponent<CompelTarget>();
                 AddSortingGroup(go);
+                Grounded(go);
                 var npcSet = ArtSheets.HasAny("Npc") ? DefaultData.AnimSet("Npc") : null;
                 ChildSprite(go, ArtSheets.FirstFrame(npcSet) ?? PlaceholderArt.Sprite("Characters/Npc/Npc_Down_walk0.png"), npcSet);
                 p.npc = Save(go, "Npc");
@@ -736,7 +757,9 @@ namespace Overworld.EditorTools
             // Crate (liftable, breaks when thrown)
             {
                 var go = new GameObject("Crate") { layer = OverworldSetup.PropsLayer };
-                RootSprite(go, "Props/crate.png");
+                AddSortingGroup(go);
+                ChildPropSprite(go, "Props/crate.png");
+                go.AddComponent<GroundShadow>().size = new Vector2(0.95f, 0.3f);
                 var c = go.AddComponent<BoxCollider2D>();
                 c.size = new Vector2(0.9f, 0.8f); c.offset = new Vector2(0, 0.4f);
                 go.AddComponent<Rigidbody2D>();
@@ -748,13 +771,15 @@ namespace Overworld.EditorTools
             // Cart (heavy liftable)
             {
                 var go = new GameObject("Cart") { layer = OverworldSetup.PropsLayer };
-                RootSprite(go, "Props/cart.png");
+                AddSortingGroup(go);
+                ChildPropSprite(go, "Props/cart.png");
+                go.AddComponent<GroundShadow>().size = new Vector2(1.9f, 0.4f);
                 var c = go.AddComponent<BoxCollider2D>();
                 c.size = new Vector2(1.9f, 1f); c.offset = new Vector2(0, 0.5f);
                 var rb = go.AddComponent<Rigidbody2D>();
                 rb.mass = 5f;
                 var l = go.AddComponent<Liftable>();
-                l.weight = 5f; l.size = 3f;
+                l.weight = 5f; l.size = 3f; // needs Telekinesis 2 (rank 1 lifts up to 2)
                 p.cart = Save(go, "Cart");
             }
 

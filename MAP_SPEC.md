@@ -33,6 +33,7 @@ encounters: off
 - **x, y:** where the section’s bottom-left corner sits on the world grid, counted in tiles. x grows to the east and y grows to the north. Sections that touch edge to edge connect.
 - **zone:** which encounter rules apply, like `Monastery`, `CapitalRoad` or `AstralMonastery`. A new name makes a new zone with no encounters yet. Its rates and parties get set later.
 - **encounters:** `on` or `off`. Use `off` for safe places like the Monastery. A moving map can add fps too (see Moving ground and overhead).
+- **training:** optional, the training yard's area as `left, top, right, bottom` in tiles, counted from the picture's top-left corner like the other map files. The Monastery Courtyard has `training: 3, 13, 14, 21`, the open yard on its left. The yard lays out its own crates, targets and cart, and the test menu spawns into it.
 
 Once any map folder exists, Build Everything builds the playable scene from your maps instead of the three demo sections. Take the folders out and the demo comes back.
 
@@ -71,17 +72,34 @@ Each section is drawn in two picture layers with characters walking between them
 - **Frame count:** keep it to 4 to 6 frames. Every frame is a whole map picture, and many of them can run out of memory on a phone.
 - **Fixed outlines:** paths, walls, roofs and shores stay in the same place in every frame, so the collision picture still fits. Only things like water, flames, leaves and glows move.
 
+### Props (`props/`) (added Dec 20)
+
+Some things stand on the ground but still have to cover the player when they walk behind them: tree trunks, lampposts, fountains, awnings, wall ends. Paint the scenery itself into `ground.png`, and give these their own pictures:
+
+- **Where:** a `props` folder inside the section's folder, one picture per object, like `props/big_tree.png` or `props/lamppost_1.png`.
+- **How:** each picture is the full map size (the same size as `ground.png`), transparent except for the one object, standing exactly where it is on the map. It's the same way you already cut out the overhead layer.
+- **Sorting:** the game puts each prop at its lowest pixels, its base. The player walks in front of it below that line and behind it above, so the whole trunk covers them on the far side.
+- **Ground under it:** paint the ground under the object too, as if it weren't there. The ground shows through anywhere the prop is transparent.
+- **Moving props:** number the frames like the map layers (`big_tree_01.png`, `big_tree_02.png`) and they loop at the section's fps.
+- **What stays on overhead:** treetops, roofs and arches that always cover the player still go on `overhead.png`. A tree can be a trunk in `props/` and a canopy on overhead.
+- **Collision:** a prop doesn't block by itself. Paint its footprint, such as the bottom of the trunk, in `collision.png`.
+- **Loose objects aren't props:** crates, barrels, pots, chairs, tables, loose rocks and carts become game objects you can lift, with their own shadow and collider. Mark crates with violet in `markers.png` and leave them out of the painted map. Send other loose objects as their own small sprites in `Art/Props/` (see Not decided yet).
+
 ### Collision (`collision.png`)
 
 Paint an opaque colour over every tile the player can’t walk on, and leave walkable tiles transparent. You can make it either of two sizes:
 
-- **Full size,** the same size as `ground.png`. A tile counts as blocked when at least half of it is painted.
-- **Small,** one pixel per tile. A 40x24-tile section is a 40x24-pixel picture.
+- **Full size,** the same size as `ground.png`. The game reads it in quarter tiles (8 by 8 pixels), and a quarter counts as blocked when at least half of it is painted. Use this for exact footprints: a trunk, a fountain base, the face of a wall, a raised path's edge.
+- **Small,** one pixel per tile. A 40x24-tile section is a 40x24-pixel picture. A painted pixel blocks the whole tile.
 
 What to block:
 
 - Water, cliffs, the void on the Astral Plane, fences and wall bases.
+- The whole face of a wall the player could otherwise walk up, not only its top edge.
 - Only the footprint of tall things: the trunk of a tree or the walls of a house. The player can then walk behind the parts on the overhead layer.
+- Leave stairs, tunnel entrances and gaps open.
+
+The player collides with a small oval around their feet, so line the collision up with where feet should stop.
 - The section’s outer edge, except where it opens onto the next section.
 
 ## Making moving frames, step by step
@@ -132,6 +150,10 @@ Four things move: the rune circle, the four braziers, the forge smoke and the bi
 | Grey | `#808080` | Stone barricade. |
 | Dark grey | `#404040` | Metal barricade. |
 | Mint | `#00FF80` | Psycrystal barricade, the hardest. |
+| Peach | `#FFC080` | Warm light, like a lantern or a stall. Characters standing within about 3 tiles take on a warm tint. |
+| Slate blue | `#304060` | Shade, like under a big tree. Characters within about 2.5 tiles look cooler and darker. |
+
+The painted map already has its light and glow, so these tint only characters and loose objects, never the map.
 
 - **No blue mark:** the section’s middle is used as its start of area.
 - **No orange mark:** the game starts at the first section’s start of area.
@@ -217,6 +239,7 @@ These are open in the design doc or the designer notes. The map can leave room f
 - [ ] Lilith’s fight: whether the room that turns hellish and bigger is its own map, and whether there’s a hidden anchor to destroy or simply no astral bonus there.
 - [ ] The village clock’s times for stages 1 and 2.
 - [ ] Doors and inside maps.
+- [ ] Loose prop sprites the game doesn't have yet (Art/Props, bottom-middle at the base, about 32 to 64 pixels): `barrel.png`, `pot.png`, `bench.png`, `table.png`, `chair.png`, `rock.png`, `weapon_rack.png`, `archery_target.png`, `training_dummy.png`, `lantern.png`, and a `crate_secured.png` with visible brackets or straps. Today only the crate, cart, chest, brazier, anvil and pillars exist. The training dummy is used as soon as it's there.
 - [ ] Where the foreign kingdom from the factions list and AlchemiCorp are based.
 - [ ] The layout of the small dungeon behind the capital’s cart.
 - [ ] How quests connect places.

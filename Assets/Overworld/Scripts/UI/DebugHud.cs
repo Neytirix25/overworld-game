@@ -108,6 +108,19 @@ namespace Overworld
             if (!TouchControls.Active && Time.realtimeSinceStartup < 30f)
                 GUI.Label(new Rect(10, 78, 360, 18), "Move: WASD or arrow keys. Click the game first if keys do nothing.", small);
 
+            // Telekinesis aim hint: what's under the aim that this rank can't lift, and why.
+            if (tk != null && tk.HintTarget != null && Camera.main != null)
+            {
+                Vector3 sp = Camera.main.WorldToScreenPoint((Vector2)tk.HintTarget.transform.position + Vector2.up * 1.2f);
+                string why = TelekinesisGrab.Explain(tk.HintTarget, tk.HintStatus);
+                if (why != null && sp.z >= 0)
+                {
+                    var hr = new Rect(sp.x / scale - 90, (Screen.height - sp.y) / scale - 10, 180, 18);
+                    GUI.color = new Color(0, 0, 0, 0.6f); GUI.DrawTexture(hr, white); GUI.color = Color.white;
+                    GUI.Label(new Rect(hr.x + 4, hr.y, hr.width - 8, hr.height), why, small);
+                }
+            }
+
             if (TouchControls.Portrait) return; // the rotate prompt covers the screen
 
             // Ability row (moves up under the vitals on phones, out of the way of the touch buttons)

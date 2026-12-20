@@ -4,3 +4,4 @@ y: 32
 zone: Monastery
 encounters: off
 fps: 6
+training: 3, 13, 14, 21

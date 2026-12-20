@@ -216,6 +216,8 @@ Decision (Dec 19): the player keeps today's speed of 160 pixels a second, and mo
 
 **Speed match:** the run plays 8 frames at 14 a second. One cycle takes 0.57 seconds and covers about 91 pixels, so each step is about 46 pixels. A foot on the ground moves back about 11 pixels each frame (160 ÷ 14), so alternate 11 and 12 pixel moves to keep it planted.
 
+**How the game plays them now (Dec 20):** the walk and run speed up or slow down to match how fast the character really moves, so a planted foot stays on its stone. The walk is timed for a stride drawn at 2.5 tiles a second (80 pixels) and the run for 5 tiles a second (160 pixels). Walking into a wall stops the cycle, because the game measures real movement, not the key held. Every character also gets a soft oval shadow under the feet from the game, so leave contact shadows out of the sheets.
+
 | Frame | Pose | Legs | Arms | Body height |
 |---|---|---|---|---|
 | 1 | Contact | right foot lands ahead, under the knee; left leg behind, heel up | left arm forward, right arm back, elbows bent | 1 pixel lower |

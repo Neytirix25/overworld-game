@@ -46,6 +46,9 @@ namespace Overworld
             known.Add(new KnownPower { power = p, rank = rank });
         }
 
+        /// <summary>Makes every power ready now (training yard test menu).</summary>
+        public void ResetCooldowns() { readyAt.Clear(); }
+
         public float CooldownRemaining(PowerDefinition p) => p != null && readyAt.TryGetValue(p, out var t) ? Mathf.Max(0, t - Time.time) : 0;
 
         public bool TryCastSlot(int slot, Vector2 aimPoint) => slot >= 0 && slot < Slots && TryCast(equipped[slot], aimPoint);

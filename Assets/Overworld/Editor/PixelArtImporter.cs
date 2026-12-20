@@ -67,7 +67,36 @@ namespace Overworld.EditorTools
             s.spriteMeshType = SpriteMeshType.FullRect;
             s.spriteAlignment = (int)SpriteAlignment.BottomLeft;
             s.spritePivot = Vector2.zero;
+            if (p.Contains("/props/"))
+            {
+                // A prop cut out of the map on a full-size canvas: the pivot goes to the middle of its lowest
+                // pixels (its base), so it Y-sorts against the player there. A tight mesh skips the empty canvas.
+                s.spriteAlignment = (int)SpriteAlignment.Custom;
+                s.spritePivot = PropPivot(p);
+                s.spriteMeshType = SpriteMeshType.Tight;
+            }
             ti.SetTextureSettings(s);
+        }
+
+        /// <summary>The middle of a prop picture's lowest opaque row, as a fraction of the canvas (0,0 = bottom-left).</summary>
+        static Vector2 PropPivot(string path)
+        {
+            var tex = new Texture2D(2, 2);
+            try
+            {
+                if (!ImageConversion.LoadImage(tex, System.IO.File.ReadAllBytes(path))) return new Vector2(0.5f, 0f);
+                var px = tex.GetPixels32();
+                int w = tex.width, h = tex.height;
+                for (int y = 0; y < h; y++)
+                {
+                    int minX = -1, maxX = -1;
+                    for (int x = 0; x < w; x++)
+                        if (px[y * w + x].a > 127) { if (minX < 0) minX = x; maxX = x; }
+                    if (minX >= 0) return new Vector2((minX + maxX + 1) * 0.5f / w, (float)y / h);
+                }
+                return new Vector2(0.5f, 0f);
+            }
+            finally { Object.DestroyImmediate(tex); }
         }
     }
 }

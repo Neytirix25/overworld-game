@@ -26,6 +26,9 @@ namespace Overworld
             stats = GetComponent<CharacterStats>();
         }
 
+        /// <summary>Makes every consumable ready now (training yard test menu).</summary>
+        public void ResetCooldowns() { for (int i = 0; i < readyAt.Length; i++) readyAt[i] = 0; }
+
         public float CooldownRemaining(ConsumableCategory c) => Mathf.Max(0, readyAt[(int)c] - Time.time);
 
         public bool TryUse(ConsumableCategory category)

@@ -18,8 +18,11 @@ namespace Overworld.EditorTools
         /// <summary>The Astral Plane's maps are placed this many tiles below the kingdom's.</summary>
         public const int AstralOffsetY = -1000;
         const int TilePx = 32;
+        /// <summary>A full-size collision picture is read in cells this many to a tile (8 pixels each).</summary>
+        const int FineCells = 4;
+        static Tilemap fineWalls;
 
-        enum Mark { None, PlayerStart, AreaStart, Checkpoint, Spawn, Chest, Rift, Person, Crate, Wood, Stone, Metal, Psycrystal }
+        enum Mark { None, PlayerStart, AreaStart, Checkpoint, Spawn, Chest, Rift, Person, Crate, Wood, Stone, Metal, Psycrystal, WarmLight, Shade }
 
         static readonly (Color32 color, Mark mark)[] MarkColors =
         {
@@ -35,6 +38,8 @@ namespace Overworld.EditorTools
             (new Color32(0x80, 0x80, 0x80, 0xFF), Mark.Stone),
             (new Color32(0x40, 0x40, 0x40, 0xFF), Mark.Metal),
             (new Color32(0x00, 0xFF, 0x80, 0xFF), Mark.Psycrystal),
+            (new Color32(0xFF, 0xC0, 0x80, 0xFF), Mark.WarmLight),
+            (new Color32(0x30, 0x40, 0x60, 0xFF), Mark.Shade),
         };
 
         class MapFolder
@@ -89,6 +94,7 @@ namespace Overworld.EditorTools
 
         static void BuildFromMaps(List<MapFolder> maps, Transform player, WorldManager world)
         {
+            fineWalls = null;
             var blocker = BlockerTile();
             var blockedWorld = new HashSet<Vector2Int>();
             var rifts = new List<(MapFolder map, GameObject rift, Vector2Int tile)>();
@@ -118,15 +124,37 @@ namespace Overworld.EditorTools
                 MapPicture(s.transform, "ground", groundFiles, m.x0, m.y0, "Ground", fps);
                 MapPicture(s.transform, "overhead", LayerFiles(m.path, "overhead"), m.x0, m.y0, "Overhead", fps);
 
-                // Collision: painted tiles are blocked.
+                // Props cut out of the map (trees, lampposts, fountains): Y-sorted against the player.
+                Props(m, s.transform, fps);
+
+                // Collision: painted tiles are blocked. A full-size collision picture is read at a quarter tile
+                // (8 pixels), so a trunk or a wall face can be blocked exactly; a one-pixel-per-tile picture blocks whole tiles.
                 m.blocked = ReadBlocked(m.path + "/collision.png", m.w, m.h);
+                var fine = ReadBlockedFine(m.path + "/collision.png", m.w, m.h);
                 for (int tx = 0; tx < m.w; tx++)
                     for (int ty = 0; ty < m.h; ty++)
                         if (m.blocked[tx, ty])
                         {
-                            walls.SetTile(new Vector3Int(m.x0 + tx, m.y0 + ty, 0), blocker);
+                            if (fine == null) walls.SetTile(new Vector3Int(m.x0 + tx, m.y0 + ty, 0), blocker);
                             blockedWorld.Add(new Vector2Int(m.x0 + tx, m.y0 + ty));
                         }
+                if (fine != null)
+                {
+                    if (fineWalls == null)
+                    {
+                        var fineGrid = new GameObject("Fine Collision Grid").AddComponent<Grid>();
+                        fineGrid.cellSize = new Vector3(1f / FineCells, 1f / FineCells, 0);
+                        fineWalls = MakeMap(fineGrid, "Walls (quarter tiles)", "Objects", false, true);
+                    }
+                    for (int fx = 0; fx < fine.GetLength(0); fx++)
+                        for (int fy = 0; fy < fine.GetLength(1); fy++)
+                            if (fine[fx, fy]) fineWalls.SetTile(new Vector3Int(m.x0 * FineCells + fx, m.y0 * FineCells + fy, 0), blocker);
+                }
+
+                // Training yard (section.txt "training: left, top, right, bottom" in tiles, counted from the
+                // picture's top-left corner like the other map files).
+                var training = Setting(m, "training", "");
+                if (training.Length > 0) TrainingYardFor(m, training, s.transform);
 
                 // Markers.
                 foreach (var (mark, tx, ty) in ReadMarks(m.path + "/markers.png", m.w, m.h))
@@ -144,6 +172,8 @@ namespace Overworld.EditorTools
                         case Mark.Stone: Place(pf.barricades[(int)MaterialTier.Stone], x, y, "Stone Barricade", s.transform); break;
                         case Mark.Metal: Place(pf.barricades[(int)MaterialTier.Metal], x, y, "Metal Barricade", s.transform); break;
                         case Mark.Psycrystal: Place(pf.barricades[(int)MaterialTier.Psycrystal], x, y, "Psycrystal Barricade", s.transform); break;
+                        case Mark.WarmLight: TintZone.Warm(new Vector2(x, y + 0.35f), s.transform); break;
+                        case Mark.Shade: TintZone.Shade(new Vector2(x, y + 0.35f), s.transform); break;
                         case Mark.Person:
                         {
                             people++;
@@ -187,6 +217,110 @@ namespace Overworld.EditorTools
                 player.position = playerStart.Value;
             }
             Debug.Log($"[Overworld] Built {maps.Count} map section(s) from {MapsRoot}.");
+        }
+
+        /// <summary>Blocked quarter-tile cells, counted from the bottom-left, or null when the picture is one pixel per tile.</summary>
+        static bool[,] ReadBlockedFine(string path, int w, int h)
+        {
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (tex == null || !tex.isReadable || tex.width != w * TilePx || tex.height != h * TilePx) return null;
+            int cell = TilePx / FineCells;
+            var px = tex.GetPixels32();
+            var result = new bool[w * FineCells, h * FineCells];
+            for (int fx = 0; fx < w * FineCells; fx++)
+                for (int fy = 0; fy < h * FineCells; fy++)
+                {
+                    int painted = 0;
+                    for (int x = fx * cell; x < (fx + 1) * cell; x++)
+                        for (int y = fy * cell; y < (fy + 1) * cell; y++) if (px[y * tex.width + x].a > 127) painted++;
+                    result[fx, fy] = painted * 2 >= cell * cell;
+                }
+            return result;
+        }
+
+        /// <summary>
+        /// Pictures in the section's props folder: each one is a full-size canvas (like overhead.png) holding one
+        /// object, such as a tree or a lamppost. It draws on the Objects layer and sorts at its lowest pixels, so the
+        /// player walks in front of it below that line and behind it above. Numbered frames (tree_01.png,
+        /// tree_02.png, ...) loop at the section's fps. Its footprint still comes from collision.png.
+        /// </summary>
+        static void Props(MapFolder m, Transform parent, float fps)
+        {
+            string dir = m.path + "/props";
+            if (!Directory.Exists(dir)) return;
+            var groups = new SortedDictionary<string, List<string>>(System.StringComparer.Ordinal);
+            foreach (var f in Directory.GetFiles(dir, "*.png"))
+            {
+                string stem = Path.GetFileNameWithoutExtension(f);
+                int us = stem.LastIndexOf('_');
+                string key = us > 0 && int.TryParse(stem.Substring(us + 1), out _) ? stem.Substring(0, us) : stem;
+                if (!groups.TryGetValue(key, out var list)) groups[key] = list = new List<string>();
+                list.Add(f.Replace('\\', '/'));
+            }
+            foreach (var kv in groups)
+            {
+                kv.Value.Sort(System.StringComparer.Ordinal);
+                var sprites = new List<Sprite>();
+                foreach (var f in kv.Value) { var sp = AssetDatabase.LoadAssetAtPath<Sprite>(f); if (sp != null) sprites.Add(sp); }
+                if (sprites.Count == 0) continue;
+                var first = sprites[0];
+                var go = new GameObject("Prop: " + kv.Key) { layer = OverworldSetup.PropsLayer };
+                go.transform.SetParent(parent, false);
+                // The sprite's pivot is its base, so the object stands where that base is on the map.
+                go.transform.position = new Vector3(m.x0 + first.pivot.x / first.pixelsPerUnit, m.y0 + first.pivot.y / first.pixelsPerUnit, 0);
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = first;
+                sr.sortingLayerName = "Objects";
+                sr.spriteSortPoint = SpriteSortPoint.Pivot;
+                if (sprites.Count > 1)
+                {
+                    var anim = go.AddComponent<MapAnimation>();
+                    anim.frames = sprites.ToArray();
+                    anim.framesPerSecond = fps;
+                }
+            }
+        }
+
+        static void TrainingYardFor(MapFolder m, string rect, Transform parent)
+        {
+            var parts = rect.Split(',');
+            if (parts.Length != 4) { Debug.LogWarning($"[Overworld] {m.path}/section.txt: training needs left, top, right, bottom in tiles."); return; }
+            var v = new int[4];
+            for (int i = 0; i < 4; i++) if (!int.TryParse(parts[i].Trim(), out v[i])) { Debug.LogWarning($"[Overworld] {m.path}/section.txt: training has a value that isn't a whole number."); return; }
+            float xMin = m.x0 + v[0], xMax = m.x0 + v[2] + 1;
+            float yMin = m.y0 + (m.h - 1 - v[3]), yMax = m.y0 + (m.h - v[1]);
+            var go = new GameObject("Training Yard");
+            go.transform.SetParent(parent, false);
+            var yard = go.AddComponent<TrainingYard>();
+            yard.area = Rect.MinMaxRect(xMin, yMin, xMax, yMax);
+            yard.enemyPrefab = pf.enemy; yard.npcPrefab = pf.npc; yard.cratePrefab = pf.crate; yard.cartPrefab = pf.cart;
+            yard.enemy = data.banditCutthroat; yard.heavyEnemy = data.banditBrute; yard.enemyFaction = data.bandits;
+            yard.targetLook = data.banditBrute != null && data.banditBrute.animationSet != null ? data.banditBrute.animationSet : data.enemyAnim;
+            yard.dummySprite = PlaceholderArt.Sprite("Props/training_dummy.png");
+            // Laid out after the lead designer's mockup: crates by the tree, a lone crate, two targets at the back
+            // right, the cart at the front right as the rank test, and room in the middle.
+            yard.startingLayout = new List<TrainingYard.Placement>
+            {
+                new TrainingYard.Placement { kind = TrainingYard.Kind.LightCrate, at = new Vector2(0.08f, 0.72f) },
+                new TrainingYard.Placement { kind = TrainingYard.Kind.HeavyCrate, at = new Vector2(0.16f, 0.62f) },
+                new TrainingYard.Placement { kind = TrainingYard.Kind.LightCrate, at = new Vector2(0.3f, 0.5f) },
+                new TrainingYard.Placement { kind = TrainingYard.Kind.Target, at = new Vector2(0.8f, 0.78f) },
+                new TrainingYard.Placement { kind = TrainingYard.Kind.Target, at = new Vector2(0.9f, 0.62f) },
+                new TrainingYard.Placement { kind = TrainingYard.Kind.Cart, at = new Vector2(0.8f, 0.18f) },
+            };
+            yard.spawnPoints = new List<TrainingYard.SpawnPoint>
+            {
+                new TrainingYard.SpawnPoint { name = "entry", at = new Vector2(0.5f, 0.15f) },
+                new TrainingYard.SpawnPoint { name = "enemies", at = new Vector2(0.65f, 0.55f) },
+                new TrainingYard.SpawnPoint { name = "targets", at = new Vector2(0.55f, 0.8f) },
+                new TrainingYard.SpawnPoint { name = "people", at = new Vector2(0.3f, 0.25f) },
+                new TrainingYard.SpawnPoint { name = "props", at = new Vector2(0.4f, 0.65f) },
+                new TrainingYard.SpawnPoint { name = "cart", at = new Vector2(0.6f, 0.2f) },
+            };
+            // A lantern's warm light and the tree's shade, so tint can be checked side by side.
+            TintZone.Warm(yard.Point(new Vector2(0.95f, 0.35f)), go.transform);
+            TintZone.Shade(yard.Point(new Vector2(0.03f, 0.45f)), go.transform);
+            Debug.Log($"[Overworld] Training yard in {m.path} at {yard.area}.");
         }
 
         static MapFolder MapAt(List<MapFolder> maps, Vector2Int t)

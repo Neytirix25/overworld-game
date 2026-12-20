@@ -14,6 +14,13 @@ namespace Overworld
         public SpriteRenderer target;
         [Tooltip("At or above this speed (tiles per second) a character with a run sheet plays it instead of walking. The player's full speed is 5.")]
         public float runFromSpeed = 3.5f;
+        [Tooltip("The speed (tiles per second) the walk sheet's stride was drawn for. The walk plays faster or slower to match the real speed, so planted feet stay put.")]
+        public float authoredWalkSpeed = 2.5f;
+        [Tooltip("The speed the run sheet's stride was drawn for: the player's full speed of 5 tiles a second (160 pixels).")]
+        public float authoredRunSpeed = 5f;
+        [Tooltip("Below this real speed (tiles per second) the character idles.")]
+        public float idleBelowSpeed = 0.15f;
+        float phase;
 
         CharacterBody body;
         AnimState oneShot;
@@ -54,8 +61,9 @@ namespace Overworld
             if (animationSet == null) return;
             // Townspeople have no body: they idle facing down.
             Facing facing = body != null ? body.Facing : Facing.Down;
-            float speed = body != null ? body.Velocity.magnitude : 0f;
-            bool moving = speed * speed > 0.05f;
+            // The real distance moved, not the requested speed: walking into a wall stops the cycle.
+            float speed = body != null ? body.ActualSpeed : 0f;
+            bool moving = speed > idleBelowSpeed;
             AnimState state;
             float start;
             if (Time.time < oneShotUntil) { state = oneShot; start = oneShotStart; }
@@ -71,7 +79,7 @@ namespace Overworld
 
             var clip = animationSet.Find(state, facing, out bool flip);
             if (clip == null) return;
-            if (clip != lastClip) { lastClip = clip; clipStart = Time.time; }
+            if (clip != lastClip) { lastClip = clip; clipStart = Time.time; phase = 0; }
             if (start >= 0) clipStart = start;
 
             int frame;
@@ -84,7 +92,12 @@ namespace Overworld
             }
             else
             {
-                int raw = Mathf.FloorToInt((Time.time - clipStart) * clip.framesPerSecond);
+                // Walk and run play at a rate that matches the real speed to the speed their stride was drawn for.
+                float rate = 1f;
+                if (clip.state == AnimState.Walk && state == AnimState.Walk) rate = Mathf.Clamp(speed / Mathf.Max(0.1f, authoredWalkSpeed), 0.5f, 1.6f);
+                else if (clip.state == AnimState.Run && state == AnimState.Run) rate = Mathf.Clamp(speed / Mathf.Max(0.1f, authoredRunSpeed), 0.5f, 1.3f);
+                phase += Time.deltaTime * clip.framesPerSecond * rate;
+                int raw = Mathf.FloorToInt(phase);
                 frame = clip.loop ? raw % clip.frames.Length : Mathf.Min(raw, clip.frames.Length - 1);
             }
             target.sprite = clip.frames[frame];

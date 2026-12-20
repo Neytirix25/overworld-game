@@ -97,7 +97,8 @@ namespace Overworld
                     if (input.Consumables[i].WasPressedThisFrame() && !consumables.TryUse((ConsumableCategory)i))
                         DebugHud.Toast(consumables.CooldownRemaining((ConsumableCategory)i) > 0 ? "On cooldown" : "None left", transform.position);
 
-            if (input.Interact.WasPressedThisFrame()) Interact();
+            // Interact sets down what Telekinesis holds (cancel), otherwise talks, opens or uses.
+            if (input.Interact.WasPressedThisFrame()) { if (tk != null && tk.Held != null) tk.Release(); else Interact(); }
         }
 
         void Interact()

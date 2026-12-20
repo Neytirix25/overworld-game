@@ -25,6 +25,14 @@ namespace Overworld
         /// <summary>Set by telekinesis; while held, the TK grab moves the body instead.</summary>
         public bool IsHeld { get; set; }
         public Vector2 Velocity => rb.linearVelocity;
+        /// <summary>
+        /// How fast the body really moved over the last physics steps (tiles per second), measured from its position.
+        /// Walking into a wall gives zero here even while a key is held, so the walk cycle stops with the body.
+        /// </summary>
+        public Vector2 ActualVelocity { get; private set; }
+        public float ActualSpeed => ActualVelocity.magnitude;
+        Vector2 lastPosition;
+        bool hasLastPosition;
         public Rigidbody2D Rigidbody => rb;
 
         void Awake()
@@ -54,6 +62,16 @@ namespace Overworld
 
         void FixedUpdate()
         {
+            Vector2 p = rb.position;
+            if (hasLastPosition)
+            {
+                Vector2 measured = (p - lastPosition) / Time.fixedDeltaTime;
+                // A jump of more than a tile in one step is a teleport, not movement.
+                if ((p - lastPosition).sqrMagnitude > 1f) measured = Vector2.zero;
+                ActualVelocity = Vector2.Lerp(ActualVelocity, measured, 0.5f);
+            }
+            lastPosition = p; hasLastPosition = true;
+
             if (IsHeld) { knockback = Vector2.zero; return; }
             Vector2 v = IsDashing ? dashVelocity : desired;
             v += knockback;
