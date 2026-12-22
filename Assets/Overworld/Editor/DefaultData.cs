@@ -76,6 +76,9 @@ namespace Overworld.EditorTools
         {
             var set = SingleFrameAnimSet(who);
             ArtSheets.Fill(set, who);
+            // Nicole, Dec 22: Lilith keeps only her own winged shadow, so the game's oval stays off her (every form).
+            bool own = who.StartsWith("Lilith");
+            if (set.ownShadow != own) { set.ownShadow = own; EditorUtility.SetDirty(set); }
             return set;
         }
 

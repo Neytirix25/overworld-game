@@ -16,6 +16,7 @@ namespace Overworld
 
         static Sprite sprite;
         SpriteRenderer sr;
+        DirectionalSpriteAnimator anim;
 
         void Start()
         {
@@ -28,6 +29,17 @@ namespace Overworld
             sr.color = new Color(0.03f, 0.02f, 0.06f, opacity);
             sr.sortingLayerName = "Objects";
             sr.sortingOrder = -100;
+            anim = GetComponentInChildren<DirectionalSpriteAnimator>(true);
+            LateUpdate();
+        }
+
+        // Characters whose sheets paint their own shadow (Lilith's winged one) get no oval. Checked every frame
+        // because a character's look can be set or swapped after it spawns.
+        void LateUpdate()
+        {
+            if (sr == null) return;
+            bool own = anim != null && anim.animationSet != null && anim.animationSet.ownShadow;
+            if (sr.enabled == own) sr.enabled = !own;
         }
 
         /// <summary>A 32x32 white oval with a soft edge; scaled by the shadow's size.</summary>

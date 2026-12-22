@@ -24,6 +24,8 @@ namespace Overworld
     public class SpriteAnimationSet : ScriptableObject
     {
         public bool mirrorRightForLeft;
+        [Tooltip("The sheets paint their own ground shadow (Lilith's winged shadow), so the game's oval shadow stays off.")]
+        public bool ownShadow;
         public List<DirectionalClip> clips = new List<DirectionalClip>();
 
         public DirectionalClip Find(AnimState state, Facing facing, out bool flipX)
